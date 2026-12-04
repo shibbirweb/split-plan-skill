@@ -1,0 +1,156 @@
+# split-plan
+
+An Agent Skill for any AI coding agent (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and others) that plans a task too big for one short session as a plan folder: a README plus one short part file per session. Each part runs in its own fresh session, reads only what it needs, writes its results into files and stops.
+
+It is built for audits, multi-file features, migrations and research across many sources: work where one long session runs out of room, starts summarizing its own history, and quietly loses detail.
+
+## Why
+
+A long session pays for its whole history on every step. Once the history gets too long the agent has to summarize or compact it, and the summary drops the facts that mattered. Splitting the work by hand helps, but only if each new session gets a precise brief instead of "carry on from before".
+
+The skill turns that brief into files:
+
+- **Facts are verified once**, against the live source, and written into the plan with `path:line`, commit ids and dates, so no later session builds on a stale checkout.
+- **Every session starts small**: the README, its own part file, and only the files that part lists.
+- **Results live in shared files** with fixed formats and stable ids, so parts written by different sessions match.
+- **Every session ends with a Handoff**: what is done, what is left, decisions, files touched and open questions, so the next one starts where this one stopped.
+
+## Two ways to run a plan
+
+**Advisor mode.** When your agent can start a new session with a brief and is told when that session ends, the session you talk to becomes the advisor. It starts part 1 in a fresh session, waits for it to finish, checks the result from the plan files (not from the report), says `Part 1 done: <one fact>. Starting part 2.`, and carries on until the plan is done. It pauses and asks you only when a part needs an approval, a commit or a push, ends blocked, leaves open questions, or fails its check twice. To you it feels like one conversation; each part still gets its own small session.
+
+**Manual mode.** When your agent cannot start sessions, it gives you one line per part to paste into a new session:
+
+```
+Continue multi-currency part 1 from docs/plan/multi-currency/README.md.
+```
+
+Agents that can start sessions but are not told when they end sit in between: they start each part and ask you to say "next" when it has finished.
+
+Either way, each part session ends its last message with `Part <id> done: <one fact>` or `Part <id> blocked: <reason>`, and never starts the next part itself.
+
+## The shape of a plan
+
+```
+docs/plan/<task-id>/
+  README.md                 goal, how to start a part, base, rules, result formats,
+                            parts table, status, decisions, handoff
+  part-01-<slug>.md         goal, read first, known facts, steps, done when, review
+  part-02-<slug>.md
+  <results>.md              shared result files the parts fill in
+```
+
+The plan changes without breaking: finished parts are never renumbered, a new part between 3 and 4 is `3b`, a dropped part stays with the reason, and every change is a dated Decision.
+
+`examples/sample-plan/` is a complete made-up plan (moving a bookstore to multi-currency prices) with part 1 already finished, so you can see Status, Handoff and a shared result file mid-way.
+
+## Install
+
+The skill follows the open [Agent Skills](https://agentskills.io/) format, so it installs the same way in every agent that supports it. The installed folder must be named `split-plan`.
+
+### With npx (recommended)
+
+With Node 18 or newer, run this in your project folder:
+
+```bash
+npx @shibbirweb/split-plan
+```
+
+The installer asks two questions:
+
+1. **Which agents should get split-plan?** A checkbox list of Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode. Move with the arrow keys (or j and k), toggle with space, `a` picks all, enter confirms. Pick every agent you use.
+2. **This project or your user account?** Project puts the skill in this folder (committed with the repo, so teammates get it too); user puts it in your home folder for every project.
+
+It then shows the folders it will write and asks `Install?`. Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode share one copy in `.agents/skills/split-plan/`. Claude Code reads only `.claude/skills/`, so it gets its own copy when it is the only agent picked, and a link to the `.agents` copy otherwise. The user scope uses the same folders inside your home folder.
+
+To install without questions, for a script or an agent, give both `--agents` and `--scope`:
+
+```bash
+npx @shibbirweb/split-plan --agents codex,claude-code --scope project --yes
+```
+
+| Flag | What it does |
+|---|---|
+| `--agents <list>` | comma-separated ids: `claude-code`, `codex`, `cursor`, `github-copilot`, `gemini-cli`, `opencode`, or `all` |
+| `--scope <scope>` | `project` (the folder from `--dir`) or `user` (your home folder) |
+| `--dir <folder>` | project folder for `--scope project` (default: the current folder) |
+| `--yes`, `-y` | ask nothing; needs `--agents` and `--scope` |
+| `--dry-run` | print what would be written and write nothing |
+| `--force` | replace an existing install that differs from this version |
+| `--help`, `--version` | usage and version |
+
+Running it again with the same version keeps what is there. An existing folder that differs stops the install before anything is written, unless you pass `--force`.
+
+### Let your AI agent install it
+
+Paste this into your agent:
+
+```
+Install the skill from https://github.com/shibbirweb/split-plan-skill by following its INSTALL.md, then verify it.
+```
+
+The agent works out which skills folder it reads, asks whether you want the skill for this project only or for every project, installs it there (with the npx installer when Node is available, by copying the folder otherwise) and runs the checks. [INSTALL.md](INSTALL.md) has the full steps and the folder for each agent.
+
+### Install by hand
+
+Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and most other agents read `.agents/skills/`:
+
+```bash
+git clone https://github.com/shibbirweb/split-plan-skill .agents/skills/split-plan      # this project
+git clone https://github.com/shibbirweb/split-plan-skill ~/.agents/skills/split-plan    # every project
+```
+
+Claude Code reads `.claude/skills/`:
+
+```bash
+git clone https://github.com/shibbirweb/split-plan-skill .claude/skills/split-plan      # this project
+git clone https://github.com/shibbirweb/split-plan-skill ~/.claude/skills/split-plan    # every project
+```
+
+For the Claude desktop app or claude.ai, upload the `.skill` file from the latest release. Most agents pick the skill up on the next session.
+
+### Quick start
+
+Ask in plain words:
+
+- "plan this migration so each part runs in a new session"
+- "split this into parts, the context keeps blowing up"
+- "run all the parts until the plan is done"
+- "continue multi-currency part 3 from docs/plan/multi-currency/README.md"
+
+Or invoke it by name where your agent supports that (for example `/split-plan`). The agent asks about scope when it is unclear, writes the plan folder, checks it with the validator, and then either starts part 1 as the advisor or gives you the line to start it.
+
+## Validate a plan by hand
+
+```bash
+node scripts/validate_plan.js docs/plan/<task-id>
+```
+
+It checks the required headings in the README and every part file, that the Parts table, the part files and the Status checklist agree, that Steps and Done when are filled, that Handoff has its fields, that the start line is present, and that no file uses an em-dash. Node 18 or newer, no dependencies.
+
+## Files
+
+```
+split-plan/
+├── SKILL.md                         instructions the agent follows (planner, runner, advisor)
+├── assets/readme-template.md        the plan README every plan starts from
+├── assets/part-template.md          the part file every part starts from
+├── references/sizing.md             how to tell a part is too big, with a worked example
+├── references/running-a-part.md     checklist for a part session, good and bad Handoff
+├── references/advisor.md            the advisor loop, a sample brief and the pause list
+├── scripts/validate_plan.js         checks a plan folder
+├── examples/sample-plan/            a made-up 5-part plan with part 1 finished
+├── bin/split-plan.js                the npx installer
+├── package.json                     the npm package @shibbirweb/split-plan
+├── tests/run-tests.js               validator tests against the sample and broken copies
+├── tests/installer.test.js          installer tests in temp folders
+└── evals/evals.json                 example prompts and expectations for testing the skill
+```
+
+An install holds `SKILL.md`, `assets/`, `references/`, `scripts/`, `examples/`, `LICENSE` and `README.md`. The installer, `package.json`, `tests/` and `evals/` are for working on the skill itself; a git clone has them too, and they do no harm there.
+
+Rules for changing this repository, for people and agents alike, are in [AGENTS.md](AGENTS.md).
+
+## License
+
+MIT. See `LICENSE`.

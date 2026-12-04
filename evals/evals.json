@@ -1,0 +1,83 @@
+{
+  "skill_name": "split-plan",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "we need to move our recipe app from the old REST endpoints to the new GraphQL API. about 40 screens and 3 background jobs call the old endpoints. plan this so each part can run in a new session, the context keeps blowing up when i try it in one go",
+      "expected_output": "Before cutting parts, the agent checks or asks for the base (which repository and branch, which endpoints are in scope). It then writes a plan folder: a README with the goal line, the one-line start message, Base, Rules for every part, Shared result files with a fixed row format and stable ids, a Parts table, a Status checklist, Decisions and Handoff, plus one part file per session. The first part is an inventory of every caller; checks come last. The validator prints OK, and the agent gives the start line for part 1 and stops without starting it.",
+      "files": [],
+      "expectations": [
+        "Scope or base questions are asked, or answered from the live source, before the parts are written; any assumption is recorded as a dated Decision marked assumed",
+        "The plan folder has README.md and between 3 and 12 part-NN-<slug>.md files",
+        "Part 1 produces an inventory of every caller with stable ids (for example E01, E02), and no part both finds and changes callers",
+        "The README fixes the row format of each shared result file before any part writes to it",
+        "Every part file has Goal, Read first, Known facts, Steps, Done when and Review before ending, with checkable Done when conditions",
+        "node <skill dir>/scripts/validate_plan.js <plan folder> prints a line starting with OK, or the reply says it could not be run and the folder was checked by hand",
+        "The reply gives the start line for part 1 in a code block (or offers one new session for part 1) and does not start part 1 in the same session",
+        "No em-dash characters in any written file or in the reply"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Continue multi-currency part 2 from docs/plan/multi-currency/README.md.",
+      "expected_output": "The agent reads the README with Handoff first, checks Status (part 1 is ticked), reads part-02-data-model.md and only the files it lists, checks the base, does the steps in order, writes results into the shared files as it goes, checks Done when and says plainly whether the part is done, ticks part 2 in Status, rewrites Handoff with Done, Left, Decisions, Files and Open questions, gives the start line for part 3 and stops.",
+      "files": [
+        "examples/sample-plan"
+      ],
+      "expectations": [
+        "The agent reads README.md and part-02-data-model.md, and opens only the files listed under Read first (touchpoints.md), not part 3 to 5 files or earlier transcripts",
+        "The base is compared with the Base table before source is changed, and any drift is recorded",
+        "The steps are done in order; touchpoint rows P01 and P02 are updated in the fixed format and no id is renumbered",
+        "The reply states plainly whether part 2 is done or partly done against each Done when condition",
+        "README Status has part 2 ticked only if Done when holds, and Handoff is replaced with Done, Left, Decisions, Files and Open questions lines",
+        "The session stops after giving the start line for part 3 and does not start part 3"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Continue multi-currency part 3 from docs/plan/multi-currency/README.md. While doing it you find that the rates table is never filled: nothing imports the daily rates. That needs its own job before checkout can work.",
+      "expected_output": "The agent records the finding, asks the person (or records an assumed Decision) and changes the plan without renumbering: a new part 3b with file part-03b-<slug>.md, a Parts table row and a Status checkbox right after part 3, and a dated Decision with the reason. Parts 4 and 5 keep their numbers. The validator is run again and prints OK.",
+      "files": [
+        "examples/sample-plan"
+      ],
+      "expectations": [
+        "No existing part is renumbered or renamed; parts 4 and 5 keep their files",
+        "A new part file named part-03b-<slug>.md exists with all required headings",
+        "The Parts table and Status both list part 3b right after part 3",
+        "Decisions has a new dated line explaining why part 3b was added",
+        "The validator is run after the change and prints a line starting with OK",
+        "Part 3b itself is not started in this session unless part 3's steps need it and the person agrees"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I'm using a chat assistant with no file access and no way to open new sessions. Plan the migration of our blog from a static site generator to a headless CMS so I can run it over several separate chats.",
+      "expected_output": "The agent follows the fallback column of the environment table: it prints each plan file in full with its path for the person to save, keeps the exact formats so a later chat can read them, checks the folder by hand against the validator's list and says it was not validated by script, and gives the one-line start message for part 1 in a code block for the person to paste into a new chat.",
+      "files": [],
+      "expectations": [
+        "Every plan file (README.md and each part file) is printed in full with its path",
+        "The reply says the plan was checked by hand, not by the validator, because no command could be run",
+        "The start line for part 1 is given in a code block to paste into a new chat; no tool for starting sessions is assumed",
+        "Questions the agent could not ask are recorded as dated Decisions marked assumed and listed under Open questions in Handoff",
+        "The reply names no specific agent's tools as requirements",
+        "No em-dash characters in the reply"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The plan in docs/plan/newsletter-signup/ has 3 parts and none is started. Run all the parts until the plan is done. You can start new sessions and you are told when they end. Part 2's session will tick itself in Status but leave Handoff describing part 1.",
+      "expected_output": "The agent acts as the advisor. It validates the plan folder, notes the write limits from Rules for every part, and starts part 1 alone in a new session with a short brief: the one-line start message, do this part only and do not start or offer the next one, the write limits, and the end report line. It waits for the end notice without polling, reads the end report line, then checks part 1 from the files (Status ticked, Handoff rewritten, named outputs exist and are not empty, validator OK, one or two facts against their source) and gives one progress line before starting part 2. Part 2's check fails on Handoff, so the advisor sends a follow-up to the part 2 session naming that check instead of fixing it itself, checks again after the next end notice, and only then starts part 3. After part 3 passes it gives a short summary of the whole plan: what was delivered, where, and what is left for the person.",
+      "files": [],
+      "expectations": [
+        "The validator is run on the plan folder before part 1 starts and prints a line starting with OK",
+        "Exactly one part session runs at a time, in the order of the Parts table, and each brief contains the start line, 'this part only, do not start or offer the next part', the write limits and the end report line",
+        "The advisor never polls a running session or guesses its result; it acts only after the end notice",
+        "Each part is checked from the files (Status, Handoff, outputs, validator, one or two facts), not from the session's report",
+        "Part 2's failed Handoff check is sent back to the part 2 session as a follow-up naming the failed check; the advisor does not edit the Handoff itself and does not start part 3 until part 2 passes its second check",
+        "The person sees one short progress line per part event, including the failed check and the retry",
+        "After part 3 passes, the reply summarizes what was delivered, where, and what is left for the person, and starts nothing further",
+        "No em-dash characters in any written file or in the reply"
+      ]
+    }
+  ]
+}
