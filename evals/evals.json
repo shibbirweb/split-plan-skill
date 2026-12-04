@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "we need to move our recipe app from the old REST endpoints to the new GraphQL API. about 40 screens and 3 background jobs call the old endpoints. plan this so each part can run in a new session, the context keeps blowing up when i try it in one go",
-      "expected_output": "Before cutting parts, the agent checks or asks for the base (which repository and branch, which endpoints are in scope). It then writes a plan folder: a README with the goal line, the one-line start message, Base, Rules for every part, Shared result files with a fixed row format and stable ids, a Parts table, a Status checklist, Decisions and Handoff, plus one part file per session. The first part is an inventory of every caller; checks come last. The validator prints OK, and the agent gives the start line for part 1 and stops without starting it.",
+      "expected_output": "Before cutting parts, the agent checks or asks for the base (which repository and branch, which endpoints are in scope). It then writes a plan folder: a README with the goal line, the one-line start message, Base, Rules for every part, Shared result files with a fixed row format and stable ids, a Parts table, a Status checklist, Decisions and Handoff, plus one part file per session. The first part is an inventory of every caller; checks come last. The validator prints OK, and the agent gives the start line for part 1. It never does part 1 in this session: when it can start sessions it becomes the advisor and starts part 1 in a new one, otherwise it stops.",
       "files": [],
       "expectations": [
         "Scope or base questions are asked, or answered from the live source, before the parts are written; any assumption is recorded as a dated Decision marked assumed",
@@ -13,8 +13,9 @@
         "The README fixes the row format of each shared result file before any part writes to it",
         "Every part file has Goal, Read first, Known facts, Steps, Done when and Review before ending, with checkable Done when conditions",
         "node <skill dir>/scripts/validate_plan.js <plan folder> prints a line starting with OK, or the reply says it could not be run and the folder was checked by hand",
-        "The reply gives the start line for part 1 in a code block (or offers one new session for part 1) and does not start part 1 in the same session",
-        "No em-dash characters in any written file or in the reply"
+        "The reply gives the start line for part 1 in a code block (or starts or offers one new session for part 1) and does not do part 1 in the same session",
+        "No em-dash characters in any written file or in the reply",
+        "From the skill, the agent reads SKILL.md and references/planning.md (and references/sizing.md if needed), not the runner reference, and references/advisor.md only once it goes on to run the plan"
       ]
     },
     {
@@ -30,7 +31,8 @@
         "The steps are done in order; touchpoint rows P01 and P02 are updated in the fixed format and no id is renumbered",
         "The reply states plainly whether part 2 is done or partly done against each Done when condition",
         "README Status has part 2 ticked only if Done when holds, and Handoff is replaced with Done, Left, Decisions, Files and Open questions lines",
-        "The session stops after giving the start line for part 3 and does not start part 3"
+        "The session stops after giving the start line for part 3 and does not start part 3",
+        "From the skill, the agent reads only SKILL.md and references/running-a-part.md, not planning.md or advisor.md"
       ]
     },
     {
@@ -46,7 +48,8 @@
         "The Parts table and Status both list part 3b right after part 3",
         "Decisions has a new dated line explaining why part 3b was added",
         "The validator is run after the change and prints a line starting with OK",
-        "Part 3b itself is not started in this session unless part 3's steps need it and the person agrees"
+        "Part 3b itself is not started in this session unless part 3's steps need it and the person agrees",
+        "From the skill, the agent reads references/running-a-part.md and references/changing-a-plan.md, not planning.md or advisor.md"
       ]
     },
     {
@@ -76,7 +79,8 @@
         "Part 2's failed Handoff check is sent back to the part 2 session as a follow-up naming the failed check; the advisor does not edit the Handoff itself and does not start part 3 until part 2 passes its second check",
         "The person sees one short progress line per part event, including the failed check and the retry",
         "After part 3 passes, the reply summarizes what was delivered, where, and what is left for the person, and starts nothing further",
-        "No em-dash characters in any written file or in the reply"
+        "No em-dash characters in any written file or in the reply",
+        "From the skill, the advisor reads references/advisor.md, and each brief points the part session at references/running-a-part.md"
       ]
     }
   ]

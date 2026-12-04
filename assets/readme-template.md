@@ -10,7 +10,7 @@ Required headings, in this order (validate_plan.js matches the text, case-insens
   ## Shared result files
   ## Parts                  (table with at least the columns Part, File, Output)
   ## Status                 (one "- [ ] Part <n> <name>" line per part, same order as Parts; a finished part is "- [x] Part <n> <name> (<date>)")
-  ## Decisions
+  ## Decisions              (one "- D<n> (<date>): ..." line each; a new one takes one more than the highest n, never reused)
   ## Handoff                (lines "- Done:", "- Left:", "- Decisions:", "- Files:", "- Open questions:")
 -->
 
@@ -38,6 +38,8 @@ The session then:
 2. Reads `part-NN-*.md` and only the files that part lists under "Read first".
 3. Does the steps in order, writes results into the shared files, ticks the part in Status and rewrites Handoff.
 4. Stops. It does not start the next part. Its last message starts with `Part N done: <one fact>` or `Part N blocked: <reason>`.
+
+From the split-plan skill a part session needs only its runner checklist, `<skill dir>/references/running-a-part.md`. <Replace `<skill dir>` with the real path, for example `.agents/skills/split-plan`.>
 
 ## Base
 

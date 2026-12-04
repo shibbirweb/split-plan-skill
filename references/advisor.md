@@ -1,8 +1,9 @@
-# Advisor mode
+# Advisor mode: run the whole plan
 
-The checklist for the session the person talks to when it runs a whole plan: it starts each
-part in a new session, checks it from the files and moves on until the plan is done.
-`SKILL.md` section 10 explains why each step is there.
+For the session the person talks to when it runs a whole plan: it starts every part in a new
+session, checks each one from the files and moves on until the plan is done. The person sees
+one conversation with a line of progress per part; each part still gets a fresh, small
+session.
 
 ## Before the first part
 
@@ -10,30 +11,37 @@ part in a new session, checks it from the files and moves on until the plan is d
    when a session you started ends a turn.
    - Both: run the loop below.
    - Start only: run the loop, but at step 3 ask the person to say "next" when the part has
-     finished instead of waiting for a notice.
-   - Neither: manual mode. Give the one-line start message for the next part and stop.
+     finished instead of waiting for a notice, and check it then.
+   - Cannot start sessions: manual mode. Give the one-line start message for the next part
+     and stop. If you can only propose a session the person must accept, propose one, for
+     the next part only.
 2. The plan folder exists and `node <skill dir>/scripts/validate_plan.js <plan folder>`
-   prints `OK`. If it does not, fix the plan's structure first (`SKILL.md` sections 3, 4
-   and 9), tell the person what you changed, and validate again.
+   prints `OK`. If it does not, fix the plan's structure first (`planning.md` sections 3
+   and 4, `changing-a-plan.md`, both next to this file), tell the person what you changed,
+   and validate again.
 3. Read README Status and Handoff to find the first unticked part. If Handoff says a part
-   stopped midway, that part comes first.
+   stopped midway, that part comes first. If Handoff lists Open questions other than
+   "none" (a planner that could not ask records them there), ask them before starting.
 4. Note the write limits from Rules for every part: folders a part may write, commands it
    must not run, systems it must not touch. They go into every brief.
 
 ## The loop, once per part
 
-1. Start part N in a new session with the brief below. One part at a time, unless the
-   README marks two parts as independent (no shared files, neither needs the other's
-   result). Both still edit README Status and Handoff, so add to each brief: re-read the
-   README just before writing, and add your own lines to Handoff instead of replacing the
-   other part's.
+1. Start part N in a new session with the brief below: the one-line start message, "do this
+   part only, stop when Done when holds, do not start or offer the next part", the write
+   limits, and the end report line it must start its last message with. One part at a
+   time, in the order of the Parts table, unless the README marks two parts as independent
+   (no shared files, neither needs the other's result). Both still edit README Status and
+   Handoff, so add to each brief: re-read the README just before writing, and add your own
+   lines to Handoff instead of replacing the other part's.
 2. Tell the person in one line which part started.
 3. Wait for the end notice. Do not poll, do not read the session while it runs, and do not
-   guess its result.
+   guess its result. Until the notice comes, the part is running, whatever it looks like.
 4. Read the first line of its last message: `Part N done: ...` or `Part N blocked: ...`.
    If there is no such line, the part has not finished: when the message asks a question,
    treat it as blocked; otherwise send one follow-up asking it to finish or report blocked.
-5. Check the part from the files:
+5. Check the part from the files, not from its report. A report says what the session
+   believes; the files say what is true.
    - [ ] Part N is ticked in README Status (or, if blocked, unticked with a note).
    - [ ] README Handoff is rewritten for part N: Done, Left, Decisions, Files, Open questions.
    - [ ] Every file the Parts table names as output for part N exists and is not empty.
@@ -42,29 +50,34 @@ part in a new session, checks it from the files and moves on until the plan is d
    - [ ] One or two facts the part wrote hold up against their source (a `path:line` that
      says what the result claims, a count that matches, a test that passes).
 6. Decide:
-   - All checks pass and nothing on the pause list applies: one progress line, then start
-     part N+1.
-   - A check fails: send a follow-up to the same session naming the failed check. If you
-     cannot message a session you started, start the same part again in a new session with
-     the failed check in the brief. After a second failure, pause.
+   - All checks pass and nothing on the pause list applies: one progress line,
+     `Part N done: <one fact>. Starting part N+1.`, then start part N+1.
+   - A check fails: send a follow-up to the same session, which still has the context,
+     naming the failed check. If you cannot message a session you started, start the same
+     part again in a new session with the failed check in the brief; the plan files hold
+     the state, so nothing is lost. After a second failure, pause.
    - `Part N blocked: stopped after step <n>, continue this part in a new session`: start
      part N again in a new session. This is not a pause.
    - Something on the pause list applies: pause.
-7. After the last part passes: summarize the whole plan for the person.
+7. After the last part passes: give a short summary of the whole plan: what was delivered,
+   where, and what is left for the person (pushes, approvals, follow-up tasks). Start
+   nothing further.
 
 ## Sample brief for a part session
 
 ```
 Continue multi-currency part 3 from docs/plan/multi-currency/README.md.
 
+Follow .agents/skills/split-plan/references/running-a-part.md; no other skill file is needed.
 Do this part only. Stop when its Done when holds: tick it in Status, rewrite Handoff, and do
 not start or offer a session for part 4. Write only inside the project and the plan folder.
 No commits, no pushes, no requests to production. Start your last message with one line:
 "Part 3 done: <one fact>" or "Part 3 blocked: <reason>".
 ```
 
-Keep the brief this short. Everything else the session needs is in the README and the part
-file; repeating it in the brief only adds a second copy that can drift.
+Use the real path of the skill folder in the second line. Keep the brief this short.
+Everything else the session needs is in the README and the part file; repeating it in the
+brief only adds a second copy that can drift.
 
 ## Sample progress lines
 
@@ -97,7 +110,7 @@ Pause when:
 - a Handoff lists Open questions other than "none";
 - a part reports something urgent, for example a critical security finding;
 - a part fails its check twice;
-- the plan itself must change (`SKILL.md` section 9): a new part, a dropped part, a changed
+- the plan itself must change (`changing-a-plan.md`): a new part, a dropped part, a changed
   base. Change the plan only after the person agrees, then validate it again.
 
 ## Keep the advisor small
@@ -105,7 +118,8 @@ Pause when:
 - Never do a part's work yourself, not even a one-line fix after a failed check. Send it
   back to the part's session, which has the context.
 - Read only what the checks need: Status, Handoff, the named outputs, and the one or two
-  facts you spot check. Never a part's whole transcript.
+  facts you spot check. Never a part's whole transcript. That is what keeps your own context
+  small across a long plan.
 - If your own session gets long anyway, stop right after a part passes. Status and Handoff
   hold all the state, so a new session can take over as advisor from the README alone.
 

@@ -72,6 +72,8 @@ jobs:
         run: node tests/installer.test.js
       - name: Changelog script tests
         run: node tests/changelog.test.js
+      - name: Context budget (description, SKILL.md, references)
+        run: node tests/budget.test.js
       - name: Sample plan passes the validator
         run: node scripts/validate_plan.js examples/sample-plan
       - name: No em-dash characters

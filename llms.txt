@@ -9,16 +9,18 @@ Plans run in advisor mode when the agent can start new sessions and is told when
 ## Start here
 
 - [INSTALL.md](INSTALL.md): step-by-step install, verification and uninstall instructions written for an AI agent to execute, starting with working out which agent it is and asking for the install scope, then installing with npx or by copying the folder
-- [SKILL.md](SKILL.md): the instructions the agent follows as planner, part runner and advisor, with a table of what to do when a capability is missing
+- [SKILL.md](SKILL.md): a short router that sends the planner, the part runner and the advisor each to one reference file, with a table of what to do when a capability is missing
 - [README.md](README.md): why the skill exists, the two ways to run a plan, and the shape of a plan folder
 
 ## Reference
 
 - [assets/readme-template.md](assets/readme-template.md): the plan README template
 - [assets/part-template.md](assets/part-template.md): the part file template
+- [references/planning.md](references/planning.md): the planner, from verifying facts to handing over part 1
 - [references/sizing.md](references/sizing.md): signs a part is too big, with a worked example
-- [references/running-a-part.md](references/running-a-part.md): checklist for a part session, with a good and a bad Handoff
+- [references/running-a-part.md](references/running-a-part.md): checklist for a part session, with a good and a bad Handoff; all a runner reads
 - [references/advisor.md](references/advisor.md): the advisor loop, a sample brief, sample progress lines and the pause list
+- [references/changing-a-plan.md](references/changing-a-plan.md): inserting, dropping and recording changes to a plan under way
 - [scripts/validate_plan.js](scripts/validate_plan.js): checks a plan folder against the templates
 - [examples/sample-plan/README.md](examples/sample-plan/README.md): a made-up 5-part plan with part 1 finished
 - [bin/split-plan.js](bin/split-plan.js): the npx installer published as @shibbirweb/split-plan

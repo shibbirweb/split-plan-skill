@@ -155,6 +155,10 @@ try {
     broken('handoff-decisions', [{file: 'README.md', from: '- Decisions: D3 (admin price override goes into part 4).', to: 'D3 was added.'}]),
     'README.md: Handoff has no "- Decisions:" line');
 
+  expectFail('Decision id used twice fails',
+    broken('decision-twice', [{file: 'README.md', from: '- D3 (2026-01-16):', to: '- D2 (2026-01-16):'}]),
+    'README.md: Decisions uses D2 2 times');
+
   expectFail('missing start line fails',
     broken('no-start-line', [{file: 'README.md', from: 'Continue multi-currency part N from', to: 'Continue multi-currency part 1 from'}]),
     'no start line in a code block');

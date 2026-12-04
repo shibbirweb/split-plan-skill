@@ -22,6 +22,8 @@ jobs:
         run: node tests/installer.test.js
       - name: Changelog script tests
         run: node tests/changelog.test.js
+      - name: Context budget (description, SKILL.md, references)
+        run: node tests/budget.test.js
       - name: CHANGELOG.md has a section for the package.json version
         run: node .github/scripts/changelog-section.js --check
       - name: Sample plan passes the validator

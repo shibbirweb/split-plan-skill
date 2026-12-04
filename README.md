@@ -1,5 +1,30 @@
 # split-plan
 
+[![npm version](https://img.shields.io/npm/v/%40shibbirweb%2Fsplit-plan?logo=npm&label=npm)](https://www.npmjs.com/package/@shibbirweb/split-plan)
+[![npm downloads per month](https://img.shields.io/npm/dm/%40shibbirweb%2Fsplit-plan?logo=npm)](https://www.npmjs.com/package/@shibbirweb/split-plan)
+[![npm total downloads](https://img.shields.io/npm/dt/%40shibbirweb%2Fsplit-plan?logo=npm&label=total%20downloads)](https://npm-stat.com/charts.html?package=%40shibbirweb%2Fsplit-plan)
+[![npm unpacked size](https://img.shields.io/npm/unpacked-size/%40shibbirweb%2Fsplit-plan)](https://packagephobia.com/result?p=%40shibbirweb%2Fsplit-plan)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/shibbirweb/split-plan-skill/blob/main/package.json)
+[![Published to npm with provenance](https://img.shields.io/badge/npm-provenance-blue?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
+[![CI workflow status](https://img.shields.io/github/actions/workflow/status/shibbirweb/split-plan-skill/ci.yml?branch=main&logo=githubactions&label=CI)](https://github.com/shibbirweb/split-plan-skill/actions/workflows/ci.yml)
+[![Release workflow status](https://img.shields.io/github/actions/workflow/status/shibbirweb/split-plan-skill/release.yml?branch=main&logo=githubactions&label=release)](https://github.com/shibbirweb/split-plan-skill/actions/workflows/release.yml)
+
+[![Latest GitHub release](https://img.shields.io/github/v/release/shibbirweb/split-plan-skill?logo=github)](https://github.com/shibbirweb/split-plan-skill/releases/latest)
+[![License](https://img.shields.io/github/license/shibbirweb/split-plan-skill)](https://github.com/shibbirweb/split-plan-skill/blob/main/LICENSE)
+[![Node.js version required](https://img.shields.io/node/v/%40shibbirweb%2Fsplit-plan?logo=nodedotjs)](https://github.com/shibbirweb/split-plan-skill/blob/main/package.json)
+[![Last commit](https://img.shields.io/github/last-commit/shibbirweb/split-plan-skill/main)](https://github.com/shibbirweb/split-plan-skill/commits/main)
+[![GitHub stars](https://img.shields.io/github/stars/shibbirweb/split-plan-skill?logo=github)](https://github.com/shibbirweb/split-plan-skill/stargazers)
+[![Open issues](https://img.shields.io/github/issues/shibbirweb/split-plan-skill)](https://github.com/shibbirweb/split-plan-skill/issues)
+[![Pull requests welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/shibbirweb/split-plan-skill/pulls)
+
+[![Agent Skills format](https://img.shields.io/badge/Agent%20Skills-format-blueviolet)](https://agentskills.io/)
+[![Works with Claude Code](https://img.shields.io/badge/Claude%20Code-supported-blue)](https://github.com/shibbirweb/split-plan-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with Codex](https://img.shields.io/badge/Codex-supported-blue)](https://github.com/shibbirweb/split-plan-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with Cursor](https://img.shields.io/badge/Cursor-supported-blue)](https://github.com/shibbirweb/split-plan-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-supported-blue)](https://github.com/shibbirweb/split-plan-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-supported-blue)](https://github.com/shibbirweb/split-plan-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with OpenCode](https://img.shields.io/badge/OpenCode-supported-blue)](https://github.com/shibbirweb/split-plan-skill/blob/main/INSTALL.md#2-pick-the-folder)
+
 An Agent Skill for any AI coding agent (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and others) that plans a task too big for one short session as a plan folder: a README plus one short part file per session. Each part runs in its own fresh session, reads only what it needs, writes its results into files and stops.
 
 It is built for audits, multi-file features, migrations and research across many sources: work where one long session runs out of room, starts summarizing its own history, and quietly loses detail.
@@ -14,6 +39,10 @@ The skill turns that brief into files:
 - **Every session starts small**: the README, its own part file, and only the files that part lists.
 - **Results live in shared files** with fixed formats and stable ids, so parts written by different sessions match.
 - **Every session ends with a Handoff**: what is done, what is left, decisions, files touched and open questions, so the next one starts where this one stopped.
+
+## Small until it is used
+
+Only the skill's short description (under 400 characters) loads into every session. `SKILL.md` is a router of under 100 lines that loads when the skill is used and sends each role to one reference file: the planner reads `references/planning.md`, a part session reads only `references/running-a-part.md`, the advisor reads `references/advisor.md`. `tests/budget.test.js` keeps these limits.
 
 ## Two ways to run a plan
 
@@ -126,18 +155,20 @@ Or invoke it by name where your agent supports that (for example `/split-plan`).
 node scripts/validate_plan.js docs/plan/<task-id>
 ```
 
-It checks the required headings in the README and every part file, that the Parts table, the part files and the Status checklist agree, that Steps and Done when are filled, that Handoff has its fields, that the start line is present, and that no file uses an em-dash. Node 18 or newer, no dependencies.
+It checks the required headings in the README and every part file, that the Parts table, the part files and the Status checklist agree, that Steps and Done when are filled, that Handoff has its fields, that the start line is present, that no Decision id is used twice, and that no file uses an em-dash. Node 18 or newer, no dependencies.
 
 ## Files
 
 ```
 split-plan/
-├── SKILL.md                         instructions the agent follows (planner, runner, advisor)
+├── SKILL.md                         a short router: roles, which file to read, shared rules
+├── references/planning.md           the planner: facts, parts, README, part files, hand over
 ├── assets/readme-template.md        the plan README every plan starts from
 ├── assets/part-template.md          the part file every part starts from
 ├── references/sizing.md             how to tell a part is too big, with a worked example
 ├── references/running-a-part.md     checklist for a part session, good and bad Handoff
 ├── references/advisor.md            the advisor loop, a sample brief and the pause list
+├── references/changing-a-plan.md    inserting 3b, dropping a part, recording the change
 ├── scripts/validate_plan.js         checks a plan folder
 ├── examples/sample-plan/            a made-up 5-part plan with part 1 finished
 ├── bin/split-plan.js                the npx installer
@@ -145,6 +176,7 @@ split-plan/
 ├── tests/run-tests.js               validator tests against the sample and broken copies
 ├── tests/installer.test.js          installer tests in temp folders
 ├── tests/changelog.test.js          changelog script tests
+├── tests/budget.test.js             context budget: description, SKILL.md and reference sizes
 ├── CHANGELOG.md                     Features and Fixes for every version
 ├── .github/scripts/                 changelog-section.js: a version's changelog section for its release
 └── evals/evals.json                 example prompts and expectations for testing the skill

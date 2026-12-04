@@ -118,7 +118,7 @@ Most agents load skills when a session starts. After installing, tell the person
 Add this rule to the agent's instructions file, with the real path:
 
 ```
-When asked to plan a task too big for one session, to split work into parts that each run in a new session, to continue or resume part N of a plan, or to run all the parts of a plan, read tools/split-plan/SKILL.md and follow it exactly; the templates are in tools/split-plan/assets/ and the validator is tools/split-plan/scripts/validate_plan.js.
+When asked to plan a task too big for one session, to split work into parts that each run in a new session, to continue or resume part N of a plan, or to run all the parts of a plan, read tools/split-plan/SKILL.md, then the one reference file it names for the request, and follow them exactly; the templates are in tools/split-plan/assets/ and the validator is tools/split-plan/scripts/validate_plan.js.
 ```
 
 ## 6. Tell the person how to use it

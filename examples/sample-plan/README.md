@@ -23,6 +23,8 @@ The session then:
 3. Does the steps in order, writes results into the shared files, ticks the part in Status and rewrites Handoff.
 4. Stops. It does not start the next part. Its last message starts with `Part N done: <one fact>` or `Part N blocked: <reason>`.
 
+From the split-plan skill a part session needs only its runner checklist, `.agents/skills/split-plan/references/running-a-part.md`.
+
 Do the parts in order. A later part may depend on an earlier part's result.
 
 ## Base

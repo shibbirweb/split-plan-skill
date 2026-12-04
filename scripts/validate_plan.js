@@ -178,7 +178,26 @@ function checkReadme(readmeText, problems) {
     });
   }
 
+  checkDecisionIds(file, sections.Decisions, problems);
+
   return {parts: readParts(file, sections.Parts, problems), status: sections.Status};
+}
+
+// Decision ids are referred to from Handoff and later parts, so each one may appear only once.
+function checkDecisionIds(file, section, problems) {
+  const counts = new Map();
+  plainLines(section).forEach(t => {
+    const m = t.replace(/\*\*/g, '').match(/^\s*[-*]\s+D(\d+)\b/);
+    if (m) {
+      const id = 'D' + parseInt(m[1], 10);
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+  });
+  counts.forEach((count, id) => {
+    if (count > 1) {
+      problems.push(`${file}: Decisions uses ${id} ${count} times; give the newer one the next free id`);
+    }
+  });
 }
 
 function readParts(file, section, problems) {
