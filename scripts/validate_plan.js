@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks a split-plan folder (README.md plus part-NN-<slug>.md files) against the templates.
+// Checks a split-plan-skill plan folder (README.md plus part-NN-<slug>.md files) against the templates.
 // Usage: node scripts/validate_plan.js <plan-folder>
 // Prints "OK: ..." and exits 0, or prints "FAIL" and one "file: problem" line per problem and exits 1.
 // Exits 2 when the folder or its README cannot be read.

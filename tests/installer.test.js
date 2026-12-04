@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the npx installer (bin/split-plan.js) against temporary project and home folders.
+// Runs the npx installer (bin/split-plan-skill.js) against temporary project and home folders.
 // Usage: node tests/installer.test.js
 // Every run gets a fake HOME inside a temporary folder that is removed at the end, so the real
 // home folder is never touched.
@@ -11,14 +11,16 @@ const path = require('path');
 const {spawnSync} = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const BIN = path.join(ROOT, 'bin', 'split-plan.js');
+const BIN = path.join(ROOT, 'bin', 'split-plan-skill.js');
 const VALIDATOR_NAME = path.join('scripts', 'validate_plan.js');
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const installer = require(BIN);
-const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'split-plan-installer-')));
+const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'split-plan-skill-installer-')));
 
-const SHARED = path.join('.agents', 'skills', 'split-plan');
-const CLAUDE = path.join('.claude', 'skills', 'split-plan');
+const SHARED = path.join('.agents', 'skills', 'split-plan-skill');
+const CLAUDE = path.join('.claude', 'skills', 'split-plan-skill');
+const OLD_SHARED = path.join('.agents', 'skills', 'split-plan');
+const OLD_CLAUDE = path.join('.claude', 'skills', 'split-plan');
 
 let failures = 0;
 let counter = 0;
@@ -70,6 +72,23 @@ function listTree(dir) {
   return found.sort();
 }
 
+function exists(target) {
+  try {
+    fs.lstatSync(target);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+// What a 0.1.0 install left behind: a copy named split-plan and a Claude Code link to it.
+function makeOldInstall(base) {
+  fs.mkdirSync(path.join(base, OLD_SHARED), {recursive: true});
+  fs.writeFileSync(path.join(base, OLD_SHARED, 'SKILL.md'), '---\nname: split-plan\ndescription: old\n---\n');
+  fs.mkdirSync(path.dirname(path.join(base, OLD_CLAUDE)), {recursive: true});
+  fs.symlinkSync(path.join('..', '..', OLD_SHARED), path.join(base, OLD_CLAUDE), 'dir');
+}
+
 function isRealFolder(target) {
   return fs.existsSync(target) && fs.lstatSync(target).isDirectory() && !fs.lstatSync(target).isSymbolicLink();
 }
@@ -101,8 +120,11 @@ try {
     const files = PKG.files.map(entry => entry.replace(/\/$/, '')).sort();
     const expected = installer.SKILL_FILES.concat('bin').sort();
     return {
-      ok: noDeps && JSON.stringify(files) === JSON.stringify(expected) && PKG.bin['split-plan'] === 'bin/split-plan.js',
-      output: `files ${JSON.stringify(files)}, expected ${JSON.stringify(expected)}`,
+      ok: noDeps
+        && JSON.stringify(files) === JSON.stringify(expected)
+        && JSON.stringify(PKG.bin) === JSON.stringify({'split-plan-skill': 'bin/split-plan-skill.js'})
+        && PKG.name === '@shibbirweb/split-plan-skill',
+      output: `files ${JSON.stringify(files)}, expected ${JSON.stringify(expected)}, bin ${JSON.stringify(PKG.bin)}`,
     };
   });
 
@@ -156,7 +178,7 @@ try {
     const res = run(['--agents', 'gemini-cli,claude-code', '--scope', 'user', '--yes', '--dry-run'], box);
     const ok = res.code === 0
       && res.output.includes(`copy    ${path.join('~', SHARED)}`)
-      && res.output.includes(`link    ${path.join('~', CLAUDE)} -> ../../.agents/skills/split-plan`)
+      && res.output.includes(`link    ${path.join('~', CLAUDE)} -> ../../.agents/skills/split-plan-skill`)
       && listTree(box.home).length === 0;
     return {ok, output: res.output};
   });
@@ -198,15 +220,15 @@ try {
     return {ok, output: res.output};
   });
 
-  check('Claude Code plus Codex: one copy in .agents/skills, .claude/skills/split-plan links to it', () => {
+  check('Claude Code plus Codex: one copy in .agents/skills, .claude/skills/split-plan-skill links to it', () => {
     const box = sandbox();
     const res = run(['--agents', 'claude-code,codex', '--scope', 'project', '--yes'], box);
     const link = path.join(box.project, CLAUDE);
     const ok = res.code === 0
       && isRealFolder(path.join(box.project, SHARED))
       && fs.lstatSync(link).isSymbolicLink()
-      && fs.readlinkSync(link) === path.join('..', '..', '.agents', 'skills', 'split-plan')
-      && fs.readFileSync(path.join(link, 'SKILL.md'), 'utf8').includes('name: split-plan')
+      && fs.readlinkSync(link) === path.join('..', '..', '.agents', 'skills', 'split-plan-skill')
+      && fs.readFileSync(path.join(link, 'SKILL.md'), 'utf8').includes('name: split-plan-skill')
       && res.output.includes('linked');
     return {ok, output: res.output + '\n' + listTree(box.project).join('\n')};
   });
@@ -218,7 +240,7 @@ try {
       && isRealFolder(path.join(box.home, SHARED))
       && fs.lstatSync(path.join(box.home, CLAUDE)).isSymbolicLink()
       && listTree(box.project).length === 0
-      && res.output.includes('Cursor also reads .claude/skills/ and may list split-plan twice');
+      && res.output.includes('Cursor also reads .claude/skills/ and may list split-plan-skill twice');
     return {ok, output: res.output};
   });
 
@@ -239,7 +261,7 @@ try {
     const res = run(['--agents', 'codex', '--scope', 'project', '--yes'], box);
     const ok = dry.code === 1
       && res.code === 1
-      && res.output.includes('a different version or a changed copy of split-plan')
+      && res.output.includes('a different version or a changed copy of split-plan-skill')
       && res.output.includes('--force')
       && fs.readFileSync(skillFile, 'utf8').includes('local change');
     return {ok, output: dry.output + '\n' + res.output};
@@ -275,6 +297,62 @@ try {
     fs.appendFileSync(path.join(box.project, CLAUDE, 'SKILL.md'), '\nold\n');
     const res = run(['--agents', 'claude-code,codex', '--scope', 'project', '--yes', '--force'], box);
     const ok = res.code === 0 && fs.lstatSync(path.join(box.project, CLAUDE)).isSymbolicLink();
+    return {ok, output: res.output};
+  });
+
+  check('an old split-plan install is reported without --force and left as it was', () => {
+    const box = sandbox();
+    makeOldInstall(box.project);
+    const res = run(['--agents', 'claude-code,codex', '--scope', 'project', '--yes'], box);
+    const ok = res.code === 0
+      && res.output.includes('Found the old split-plan install')
+      && res.output.includes(`${OLD_SHARED} (a copy)`)
+      && res.output.includes(`${OLD_CLAUDE} (a link)`)
+      && res.output.includes('--force')
+      && exists(path.join(box.project, OLD_SHARED, 'SKILL.md'))
+      && fs.lstatSync(path.join(box.project, OLD_CLAUDE)).isSymbolicLink()
+      && isRealFolder(path.join(box.project, SHARED));
+    return {ok, output: res.output};
+  });
+
+  check('a dry run with --force names the old split-plan install of that scope only, and writes nothing', () => {
+    const box = sandbox();
+    makeOldInstall(box.project);
+    const res = run(['--agents', 'codex', '--scope', 'user', '--dir', box.project, '--yes', '--dry-run'], box);
+    const projectRes = run(['--agents', 'codex', '--scope', 'project', '--yes', '--dry-run', '--force'], box);
+    const ok = res.code === 0
+      && !res.output.includes('split-plan (')
+      && projectRes.code === 0
+      && projectRes.output.includes(`remove  ${OLD_SHARED} (a copy), the old split-plan install`)
+      && projectRes.output.includes(`remove  ${OLD_CLAUDE} (a link), the old split-plan install`)
+      && exists(path.join(box.project, OLD_SHARED))
+      && exists(path.join(box.project, OLD_CLAUDE))
+      && !exists(path.join(box.project, SHARED));
+    return {ok, output: res.output + '\n' + projectRes.output};
+  });
+
+  check('--force removes the old split-plan folder and link and says what it removed', () => {
+    const box = sandbox();
+    makeOldInstall(box.project);
+    const res = run(['--agents', 'claude-code,codex', '--scope', 'project', '--yes', '--force'], box);
+    const ok = res.code === 0
+      && res.output.includes(`removed ${OLD_SHARED} (a copy), the old split-plan install`)
+      && res.output.includes(`removed ${OLD_CLAUDE} (a link), the old split-plan install`)
+      && !exists(path.join(box.project, OLD_SHARED))
+      && !exists(path.join(box.project, OLD_CLAUDE))
+      && isRealFolder(path.join(box.project, SHARED))
+      && fs.lstatSync(path.join(box.project, CLAUDE)).isSymbolicLink();
+    return {ok, output: res.output + '\n' + listTree(box.project).join('\n')};
+  });
+
+  check('a split-plan folder that is not the old skill is never reported or removed', () => {
+    const box = sandbox();
+    fs.mkdirSync(path.join(box.project, OLD_SHARED), {recursive: true});
+    fs.writeFileSync(path.join(box.project, OLD_SHARED, 'notes.txt'), 'mine\n');
+    const res = run(['--agents', 'codex', '--scope', 'project', '--yes', '--force'], box);
+    const ok = res.code === 0
+      && !res.output.includes('old split-plan')
+      && exists(path.join(box.project, OLD_SHARED, 'notes.txt'));
     return {ok, output: res.output};
   });
 

@@ -12,7 +12,7 @@ const {spawnSync} = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const SCRIPT = path.join(ROOT, '.github', 'scripts', 'changelog-section.js');
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'split-plan-changelog-'));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'split-plan-skill-changelog-'));
 
 let failures = 0;
 let counter = 0;

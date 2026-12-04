@@ -1,6 +1,6 @@
 name: release
 
-# Releases @shibbirweb/split-plan when main gets a package.json version that has no release yet.
+# Releases @shibbirweb/split-plan-skill when main gets a package.json version that has no release yet.
 # A push to main with an already released version does nothing.
 # Order: checks, npm publish, then tag vX.Y.Z and the GitHub release. The tag is created last, so a run
 # that fails before it is retried by running the workflow again; npm publish is skipped when that

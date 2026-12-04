@@ -2,7 +2,7 @@
 
 Let bookstore customers see and pay prices in their own currency. Covers stored prices, the price calculation, checkout, invoices and the storefront. Tax rules per country are a separate task.
 
-This is a made-up sample plan for the split-plan skill. Part 1 is finished so that Status, Handoff and `touchpoints.md` show what a plan looks like once work has started.
+This is a made-up sample plan for split-plan-skill. Part 1 is finished so that Status, Handoff and `touchpoints.md` show what a plan looks like once work has started.
 
 The work is split into 5 short parts. Run each part in its own new session so the context stays small.
 
@@ -23,7 +23,7 @@ The session then:
 3. Does the steps in order, writes results into the shared files, ticks the part in Status and rewrites Handoff.
 4. Stops. It does not start the next part. Its last message starts with `Part N done: <one fact>` or `Part N blocked: <reason>`.
 
-From the split-plan skill a part session needs only its runner checklist, `.agents/skills/split-plan/references/running-a-part.md`.
+From split-plan-skill a part session needs only its runner checklist, `.agents/skills/split-plan-skill/references/running-a-part.md`.
 
 Do the parts in order. A later part may depend on an earlier part's result.
 

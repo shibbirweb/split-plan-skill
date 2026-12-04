@@ -68,7 +68,7 @@ session.
 ```
 Continue multi-currency part 3 from docs/plan/multi-currency/README.md.
 
-Follow .agents/skills/split-plan/references/running-a-part.md; no other skill file is needed.
+Follow .agents/skills/split-plan-skill/references/running-a-part.md; no other skill file is needed.
 Do this part only. Stop when its Done when holds: tick it in Status, rewrite Handoff, and do
 not start or offer a session for part 4. Write only inside the project and the plan folder.
 No commits, no pushes, no requests to production. Start your last message with one line:

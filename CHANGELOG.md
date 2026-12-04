@@ -1,6 +1,6 @@
 # Changelog
 
-Every user-visible change to the split-plan skill and its installer is recorded here.
+Every user-visible change to split-plan-skill and its installer is recorded here.
 
 Format, checked by `.github/scripts/changelog-section.js --check`:
 
@@ -9,6 +9,13 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 - Changes merged before their version is chosen go under `## [Unreleased]` at the top. To release, rename it to the new version and date, and set the same version in `package.json`.
 
 The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release description.
+
+## [1.0.0] - 2026-12-04
+
+### Features
+
+- First release as `split-plan-skill`: the skill name in `SKILL.md`, the installed folder (`.agents/skills/split-plan-skill/`, `.claude/skills/split-plan-skill/`), the CLI command and the npm package `@shibbirweb/split-plan-skill` all use it, so the name says it is a skill. Run it with `npx @shibbirweb/split-plan-skill`.
+- Version 0.1.0 was published as `@shibbirweb/split-plan` and has been unpublished from npm. To move an install of 0.1.0, run the new installer, then remove the old `split-plan` folder and the `.claude/skills/split-plan` link if there is one. The installer reports an old `split-plan` install in the skills folders it writes to, and removes it when run with `--force`, so an agent does not load the skill twice.
 
 ## [0.1.0] - 2026-12-04
 

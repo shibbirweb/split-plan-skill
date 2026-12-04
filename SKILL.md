@@ -1,11 +1,11 @@
 ---
-name: split-plan
+name: split-plan-skill
 description: Plan a task too big for one session as a plan folder, a README plus one short part file per fresh session, with results in shared files so each session stays small. Use to split a big task into parts (audit, migration, multi-file feature), to continue or resume part N of a plan, to run every part until the plan is done, or to change a plan under way. Not for work one session can finish.
 license: MIT
 compatibility: Works with any agent that supports Agent Skills. Node 18 or newer to validate a plan folder.
 ---
 
-# Split plan
+# Split plan skill
 
 A long session pays for its whole history on every step, and once the history gets too long
 the agent has to summarize or compact it, which loses detail. This skill replaces the long
@@ -62,8 +62,8 @@ person gets.
 
 ## Skill folder and validator
 
-`<skill dir>` is the folder holding this `SKILL.md` (for example `.agents/skills/split-plan`
-or `.claude/skills/split-plan`). Resolve it once and use the full path.
+`<skill dir>` is the folder holding this `SKILL.md` (for example `.agents/skills/split-plan-skill`
+or `.claude/skills/split-plan-skill`). Resolve it once and use the full path.
 
 ```
 node <skill dir>/scripts/validate_plan.js <plan folder>

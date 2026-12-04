@@ -1,5 +1,5 @@
 <!--
-split-plan part template. Copy to <plan folder>/part-NN-<slug>.md and replace every <placeholder>.
+split-plan-skill part template. Copy to <plan folder>/part-NN-<slug>.md and replace every <placeholder>.
 Delete the example lines once real ones are in, and delete this comment.
 
 Required headings, in this order (validate_plan.js matches the text, case-insensitive):

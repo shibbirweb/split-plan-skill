@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const SAMPLE = path.join(ROOT, 'examples', 'sample-plan');
 const VALIDATOR = path.join(ROOT, 'scripts', 'validate_plan.js');
 const EM_DASH = String.fromCharCode(0x2014);
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'split-plan-tests-'));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'split-plan-skill-tests-'));
 
 let failures = 0;
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is an Agent Skill called `split-plan`, in the open Agent Skills format that Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and many other agents load. It plans a task too big for one short session as a plan folder: a README with the rules, the shared result formats, a parts table, a status checklist and a handoff, plus one short part file per session. Each part runs in its own fresh session, so every session starts small.
+This repository is an Agent Skill called `split-plan-skill`, in the open Agent Skills format that Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and many other agents load. It plans a task too big for one short session as a plan folder: a README with the rules, the shared result formats, a parts table, a status checklist and a handoff, plus one short part file per session. Each part runs in its own fresh session, so every session starts small.
 
 The skill works in two modes:
 
@@ -9,7 +9,7 @@ The skill works in two modes:
 
 What to do here:
 
-- Asked to **install this skill** into a project or a machine: follow `INSTALL.md` step by step. It starts by working out which agent you are and asking whether to install for this project or for every project, then runs the npx installer (`npx --yes @shibbirweb/split-plan --agents <agent> --scope <scope> --yes`) when Node 18 or newer is available, or copies the folder otherwise. Report the verification output.
+- Asked to **install this skill** into a project or a machine: follow `INSTALL.md` step by step. It starts by working out which agent you are and asking whether to install for this project or for every project, then runs the npx installer (`npx --yes @shibbirweb/split-plan-skill --agents <agent> --scope <scope> --yes`) when Node 18 or newer is available, or copies the folder otherwise. Report the verification output.
 - Asked to **use** the skill (plan a big task, split work into parts, continue part N of a plan, run all the parts): read `SKILL.md`, then only the one reference file its routing table names for your role, and follow it. Its "Fit this skill to your environment" table says what to do when you lack a capability such as starting a new session, writing files or running commands.
 - Asked to **change** this repository: follow the rules below.
 
@@ -28,7 +28,7 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 - `references/changing-a-plan.md`: inserting (`3b`), dropping and recording changes to a plan under way.
 - `scripts/validate_plan.js`: checks a plan folder against the templates.
 - `examples/sample-plan/`: a made-up 5-part plan with part 1 finished, which must always pass the validator.
-- `bin/split-plan.js` and `package.json`: the npx installer, published to npm as `@shibbirweb/split-plan` and run with `npx @shibbirweb/split-plan`. It shows a checkbox list of agents and a project or user choice, or takes `--agents`, `--scope` and `--yes`, and copies the skill files (`SKILL_FILES` in the script, the same list as `files` in `package.json` minus `bin/`) into the folders `INSTALL.md` step 2 names.
+- `bin/split-plan-skill.js` and `package.json`: the npx installer, published to npm as `@shibbirweb/split-plan-skill` and run with `npx @shibbirweb/split-plan-skill`. It shows a checkbox list of agents and a project or user choice, or takes `--agents`, `--scope` and `--yes`, and copies the skill files (`SKILL_FILES` in the script, the same list as `files` in `package.json` minus `bin/`) into the folders `INSTALL.md` step 2 names.
 - `tests/run-tests.js`, `tests/installer.test.js`, `tests/changelog.test.js` and `tests/budget.test.js`: validator, installer, changelog script and context budget tests; `evals/evals.json`: example prompts for testing the skill. These stay in the repository and are not installed.
 - `CHANGELOG.md`: one section per version with Features and Fixes; `.github/scripts/changelog-section.js` prints a version's section (the GitHub release description) and checks the format. Neither is installed or published to npm.
 
@@ -44,8 +44,8 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 - Keep the frontmatter valid for the Agent Skills specification (`name` matching the folder name). Explain the why behind each instruction rather than adding capitalized MUSTs.
 - JavaScript: semicolons, trailing commas in multi-line literals, `if` blocks always with braces, Node 18 or newer, no external dependencies.
 - `INSTALL.md` is written for an AI agent to execute from a pasted link. When the layout, folder name, verification commands, the modes or the skills folders an agent reads change, update it, `README.md` and `llms.txt` in the same change.
-- `bin/split-plan.js` uses Node built-ins only and must keep running on Node 18. Its agent table (ids, which agents read `.agents/skills/` and `.claude/skills/`) must match `INSTALL.md` step 2: change both, the `README.md` Install section and `tests/installer.test.js` in the same change. Write only inside the folders the person picked, and never write anything before every target has passed its check.
-- A file or folder added to the installed skill goes into `SKILL_FILES` in `bin/split-plan.js` and `files` in `package.json` together; the installer tests check that the two lists agree.
+- `bin/split-plan-skill.js` uses Node built-ins only and must keep running on Node 18. Its agent table (ids, which agents read `.agents/skills/` and `.claude/skills/`) must match `INSTALL.md` step 2: change both, the `README.md` Install section and `tests/installer.test.js` in the same change. Write only inside the folders the person picked, and never write anything before every target has passed its check.
+- A file or folder added to the installed skill goes into `SKILL_FILES` in `bin/split-plan-skill.js` and `files` in `package.json` together; the installer tests check that the two lists agree.
 - Every user-visible change (skill instructions, templates, validator, installer) adds a `- ` line under `### Features` or `### Fixes` in `CHANGELOG.md`, in `## [Unreleased]` until a version is chosen. Tests, CI and wording fixes in this file need none.
 - `CLAUDE.md` only imports this file, so Claude Code reads the same rules. Put rules here, not there.
 
@@ -53,7 +53,7 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 
 ```bash
 node tests/run-tests.js                                  # validator on the sample plan and on broken copies
-node tests/installer.test.js                             # npx installer (bin/split-plan.js) in temp folders
+node tests/installer.test.js                             # npx installer (bin/split-plan-skill.js) in temp folders
 node tests/changelog.test.js                             # changelog script on sample changelogs, and CHANGELOG.md
 node tests/budget.test.js                                # description, SKILL.md and reference sizes, prints them
 node .github/scripts/changelog-section.js --check        # CHANGELOG.md format and a section for the package.json version
@@ -68,7 +68,7 @@ A merge into `main` with a new `package.json` version is the release. Never tag 
 
 1. In the pull request, set the new version in `package.json` `version` (semantic versioning) and rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` with the same version (or add that section), with its `### Features` and `### Fixes` lines. CI fails the pull request when the version has no section or the section is empty.
 2. Merge the pull request into `main`.
-3. `.github/workflows/release.yml` runs on the push to `main`. When tag `vX.Y.Z` already exists it stops with a notice: nothing to release, so a merge that keeps the version releases nothing. Otherwise it runs the tests, the validator, the em-dash check and the changelog check, publishes `@shibbirweb/split-plan` to npm with provenance using the `NPM_TOKEN` repository secret, then creates tag `vX.Y.Z` and the GitHub release titled `vX.Y.Z` with that version's changelog section as its description.
+3. `.github/workflows/release.yml` runs on the push to `main`. When tag `vX.Y.Z` already exists it stops with a notice: nothing to release, so a merge that keeps the version releases nothing. Otherwise it runs the tests, the validator, the em-dash check and the changelog check, publishes `@shibbirweb/split-plan-skill` to npm with provenance using the `NPM_TOKEN` repository secret, then creates tag `vX.Y.Z` and the GitHub release titled `vX.Y.Z` with that version's changelog section as its description.
 
 npm sign-in: the first publish uses the `NPM_TOKEN` repository secret. After it, add a trusted publisher for the package on npmjs.com (GitHub Actions, repository `shibbirweb/split-plan-skill`, workflow file `release.yml`). The job updates npm to 11.5.1 or newer and keeps `id-token: write`, so npm then publishes through OIDC, and the `NPM_TOKEN` secret can be removed. The workflow file name must stay exactly what was entered on npmjs.com: renaming `release.yml` breaks publishing until the trusted publisher is updated.
 

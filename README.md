@@ -1,9 +1,9 @@
-# split-plan
+# split-plan-skill
 
-[![npm version](https://img.shields.io/npm/v/%40shibbirweb%2Fsplit-plan?logo=npm&label=npm)](https://www.npmjs.com/package/@shibbirweb/split-plan)
-[![npm downloads per month](https://img.shields.io/npm/dm/%40shibbirweb%2Fsplit-plan?logo=npm)](https://www.npmjs.com/package/@shibbirweb/split-plan)
-[![npm total downloads](https://img.shields.io/npm/dt/%40shibbirweb%2Fsplit-plan?logo=npm&label=total%20downloads)](https://npm-stat.com/charts.html?package=%40shibbirweb%2Fsplit-plan)
-[![npm unpacked size](https://img.shields.io/npm/unpacked-size/%40shibbirweb%2Fsplit-plan)](https://packagephobia.com/result?p=%40shibbirweb%2Fsplit-plan)
+[![npm version](https://img.shields.io/npm/v/%40shibbirweb%2Fsplit-plan-skill?logo=npm&label=npm)](https://www.npmjs.com/package/@shibbirweb/split-plan-skill)
+[![npm downloads per month](https://img.shields.io/npm/dm/%40shibbirweb%2Fsplit-plan-skill?logo=npm)](https://www.npmjs.com/package/@shibbirweb/split-plan-skill)
+[![npm total downloads](https://img.shields.io/npm/dt/%40shibbirweb%2Fsplit-plan-skill?logo=npm&label=total%20downloads)](https://npm-stat.com/charts.html?package=%40shibbirweb%2Fsplit-plan-skill)
+[![npm unpacked size](https://img.shields.io/npm/unpacked-size/%40shibbirweb%2Fsplit-plan-skill)](https://packagephobia.com/result?p=%40shibbirweb%2Fsplit-plan-skill)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/shibbirweb/split-plan-skill/blob/main/package.json)
 [![Published to npm with provenance](https://img.shields.io/badge/npm-provenance-blue?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
 [![CI workflow status](https://img.shields.io/github/actions/workflow/status/shibbirweb/split-plan-skill/ci.yml?branch=main&logo=githubactions&label=CI)](https://github.com/shibbirweb/split-plan-skill/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 [![Latest GitHub release](https://img.shields.io/github/v/release/shibbirweb/split-plan-skill?logo=github)](https://github.com/shibbirweb/split-plan-skill/releases/latest)
 [![License](https://img.shields.io/github/license/shibbirweb/split-plan-skill)](https://github.com/shibbirweb/split-plan-skill/blob/main/LICENSE)
-[![Node.js version required](https://img.shields.io/node/v/%40shibbirweb%2Fsplit-plan?logo=nodedotjs)](https://github.com/shibbirweb/split-plan-skill/blob/main/package.json)
+[![Node.js version required](https://img.shields.io/node/v/%40shibbirweb%2Fsplit-plan-skill?logo=nodedotjs)](https://github.com/shibbirweb/split-plan-skill/blob/main/package.json)
 [![Last commit](https://img.shields.io/github/last-commit/shibbirweb/split-plan-skill/main)](https://github.com/shibbirweb/split-plan-skill/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/shibbirweb/split-plan-skill?logo=github)](https://github.com/shibbirweb/split-plan-skill/stargazers)
 [![Open issues](https://img.shields.io/github/issues/shibbirweb/split-plan-skill)](https://github.com/shibbirweb/split-plan-skill/issues)
@@ -75,27 +75,27 @@ The plan changes without breaking: finished parts are never renumbered, a new pa
 
 ## Install
 
-The skill follows the open [Agent Skills](https://agentskills.io/) format, so it installs the same way in every agent that supports it. The installed folder must be named `split-plan`.
+The skill follows the open [Agent Skills](https://agentskills.io/) format, so it installs the same way in every agent that supports it. The installed folder must be named `split-plan-skill`.
 
 ### With npx (recommended)
 
 With Node 18 or newer, run this in your project folder:
 
 ```bash
-npx @shibbirweb/split-plan
+npx @shibbirweb/split-plan-skill
 ```
 
 The installer asks two questions:
 
-1. **Which agents should get split-plan?** A checkbox list of Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode. Move with the arrow keys (or j and k), toggle with space, `a` picks all, enter confirms. Pick every agent you use.
+1. **Which agents should get split-plan-skill?** A checkbox list of Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode. Move with the arrow keys (or j and k), toggle with space, `a` picks all, enter confirms. Pick every agent you use.
 2. **This project or your user account?** Project puts the skill in this folder (committed with the repo, so teammates get it too); user puts it in your home folder for every project.
 
-It then shows the folders it will write and asks `Install?`. Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode share one copy in `.agents/skills/split-plan/`. Claude Code reads only `.claude/skills/`, so it gets its own copy when it is the only agent picked, and a link to the `.agents` copy otherwise. The user scope uses the same folders inside your home folder.
+It then shows the folders it will write and asks `Install?`. Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode share one copy in `.agents/skills/split-plan-skill/`. Claude Code reads only `.claude/skills/`, so it gets its own copy when it is the only agent picked, and a link to the `.agents` copy otherwise. The user scope uses the same folders inside your home folder.
 
 To install without questions, for a script or an agent, give both `--agents` and `--scope`:
 
 ```bash
-npx @shibbirweb/split-plan --agents codex,claude-code --scope project --yes
+npx @shibbirweb/split-plan-skill --agents codex,claude-code --scope project --yes
 ```
 
 | Flag | What it does |
@@ -125,15 +125,15 @@ The agent works out which skills folder it reads, asks whether you want the skil
 Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and most other agents read `.agents/skills/`:
 
 ```bash
-git clone https://github.com/shibbirweb/split-plan-skill .agents/skills/split-plan      # this project
-git clone https://github.com/shibbirweb/split-plan-skill ~/.agents/skills/split-plan    # every project
+git clone https://github.com/shibbirweb/split-plan-skill .agents/skills/split-plan-skill      # this project
+git clone https://github.com/shibbirweb/split-plan-skill ~/.agents/skills/split-plan-skill    # every project
 ```
 
 Claude Code reads `.claude/skills/`:
 
 ```bash
-git clone https://github.com/shibbirweb/split-plan-skill .claude/skills/split-plan      # this project
-git clone https://github.com/shibbirweb/split-plan-skill ~/.claude/skills/split-plan    # every project
+git clone https://github.com/shibbirweb/split-plan-skill .claude/skills/split-plan-skill      # this project
+git clone https://github.com/shibbirweb/split-plan-skill ~/.claude/skills/split-plan-skill    # every project
 ```
 
 For the Claude desktop app or claude.ai, upload the `.skill` file from the latest release. Most agents pick the skill up on the next session.
@@ -147,7 +147,7 @@ Ask in plain words:
 - "run all the parts until the plan is done"
 - "continue multi-currency part 3 from docs/plan/multi-currency/README.md"
 
-Or invoke it by name where your agent supports that (for example `/split-plan`). The agent asks about scope when it is unclear, writes the plan folder, checks it with the validator, and then either starts part 1 as the advisor or gives you the line to start it.
+Or invoke it by name where your agent supports that (for example `/split-plan-skill`). The agent asks about scope when it is unclear, writes the plan folder, checks it with the validator, and then either starts part 1 as the advisor or gives you the line to start it.
 
 ## Validate a plan by hand
 
@@ -160,7 +160,7 @@ It checks the required headings in the README and every part file, that the Part
 ## Files
 
 ```
-split-plan/
+split-plan-skill/
 ├── SKILL.md                         a short router: roles, which file to read, shared rules
 ├── references/planning.md           the planner: facts, parts, README, part files, hand over
 ├── assets/readme-template.md        the plan README every plan starts from
@@ -171,8 +171,8 @@ split-plan/
 ├── references/changing-a-plan.md    inserting 3b, dropping a part, recording the change
 ├── scripts/validate_plan.js         checks a plan folder
 ├── examples/sample-plan/            a made-up 5-part plan with part 1 finished
-├── bin/split-plan.js                the npx installer
-├── package.json                     the npm package @shibbirweb/split-plan
+├── bin/split-plan-skill.js          the npx installer
+├── package.json                     the npm package @shibbirweb/split-plan-skill
 ├── tests/run-tests.js               validator tests against the sample and broken copies
 ├── tests/installer.test.js          installer tests in temp folders
 ├── tests/changelog.test.js          changelog script tests

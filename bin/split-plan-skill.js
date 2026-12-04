@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Installs the split-plan skill into the skills folders of the agents a person picks.
-// Usage: npx @shibbirweb/split-plan [--agents <list>] [--scope project|user] [--dir <folder>]
+// Installs split-plan-skill into the skills folders of the agents a person picks.
+// Usage: npx @shibbirweb/split-plan-skill [--agents <list>] [--scope project|user] [--dir <folder>]
 //        [--yes] [--dry-run] [--force] [--help] [--version]
 // Node built-ins only, Node 18 or newer. The folder rules follow INSTALL.md step 2.
 'use strict';
@@ -10,7 +10,9 @@ const os = require('os');
 const path = require('path');
 const readline = require('readline');
 
-const SKILL_NAME = 'split-plan';
+const SKILL_NAME = 'split-plan-skill';
+// The name version 0.1.0 installed under. A copy left there makes an agent load the skill twice.
+const OLD_SKILL_NAME = 'split-plan';
 const PACKAGE_ROOT = path.join(__dirname, '..');
 const VERSION = require(path.join(PACKAGE_ROOT, 'package.json')).version;
 
@@ -45,11 +47,11 @@ class UsageError extends Error {}
 
 function usage() {
   return [
-    `split-plan ${VERSION}: install the split-plan Agent Skill`,
+    `split-plan-skill ${VERSION}: install the split-plan-skill Agent Skill`,
     '',
     'Usage:',
-    '  npx @shibbirweb/split-plan                pick agents and scope from a list',
-    '  npx @shibbirweb/split-plan --agents codex,claude-code --scope project --yes',
+    '  npx @shibbirweb/split-plan-skill          pick agents and scope from a list',
+    '  npx @shibbirweb/split-plan-skill --agents codex,claude-code --scope project --yes',
     '',
     'Options:',
     '  --agents <list>  comma-separated agent ids, or "all":',
@@ -58,13 +60,14 @@ function usage() {
     '  --dir <folder>   project folder for --scope project (default: the current folder)',
     '  --yes, -y        ask nothing; needs --agents and --scope',
     '  --dry-run        print what would be written and write nothing',
-    '  --force          replace an existing install that differs from this version',
+    '  --force          replace an existing install that differs from this version, and remove',
+    '                   an old split-plan install (0.1.0) from the same skills folders',
     '  --help, -h       show this help',
     '  --version, -v    print the version',
     '',
     'Where it installs:',
-    '  Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode: .agents/skills/split-plan/',
-    '  Claude Code: .claude/skills/split-plan/, a link to the .agents copy when another agent is picked too',
+    '  Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode: .agents/skills/split-plan-skill/',
+    '  Claude Code: .claude/skills/split-plan-skill/, a link to the .agents copy when another agent is picked too',
     '  The user scope uses the same folders inside your home folder.',
     '',
   ].join('\n');
@@ -239,8 +242,8 @@ function describeExisting(target) {
     return 'a file, not a folder';
   }
   const skillFile = path.join(target, 'SKILL.md');
-  if (fs.existsSync(skillFile) && /^name:\s*split-plan\s*$/m.test(fs.readFileSync(skillFile, 'utf8'))) {
-    return 'a different version or a changed copy of split-plan';
+  if (fs.existsSync(skillFile) && /^name:\s*split-plan-skill\s*$/m.test(fs.readFileSync(skillFile, 'utf8'))) {
+    return 'a different version or a changed copy of split-plan-skill';
   }
   return 'a folder that is not this skill';
 }
@@ -304,7 +307,7 @@ function stepLine(step, plan, verb) {
 function planHeader(plan) {
   const names = plan.picked.map(agent => agent.label).join(', ');
   const where = plan.scope === 'user' ? `user scope, ${plan.base}` : `project scope, ${plan.base}`;
-  return `split-plan ${VERSION} for ${names} (${where})`;
+  return `split-plan-skill ${VERSION} for ${names} (${where})`;
 }
 
 // Writes nothing; returns the lines to print and whether the install may go ahead.
@@ -323,6 +326,57 @@ function checkPlan(plan, sourceFiles, force) {
     lines.push('Run again with --force to replace them, or move them away first.');
   }
   return {ok: blocked.length === 0, lines};
+}
+
+function skillNameIn(folder) {
+  const skillFile = path.join(folder, 'SKILL.md');
+  if (!fs.existsSync(skillFile)) {
+    return null;
+  }
+  const match = /^name:\s*(\S+)\s*$/m.exec(fs.readFileSync(skillFile, 'utf8'));
+  return match ? match[1] : null;
+}
+
+// Old installs under the 0.1.0 name in both skills folders of the scope: a folder whose SKILL.md
+// is named split-plan, or a link to this skill (or a link that points nowhere any more).
+function findOldInstalls(plan) {
+  const found = [];
+  [SHARED_FOLDER, CLAUDE_FOLDER].forEach(folder => {
+    const target = path.join(plan.base, folder, OLD_SKILL_NAME);
+    let stat;
+    try {
+      stat = fs.lstatSync(target);
+    } catch (err) {
+      return;
+    }
+    const name = skillNameIn(target);
+    if (stat.isSymbolicLink()) {
+      if (!fs.existsSync(target) || name === OLD_SKILL_NAME || name === SKILL_NAME) {
+        found.push({target, kind: 'link'});
+      }
+      return;
+    }
+    if (stat.isDirectory() && name === OLD_SKILL_NAME) {
+      found.push({target, kind: 'folder'});
+    }
+  });
+  return found;
+}
+
+function oldInstallLines(plan, oldInstalls, force, dryRun) {
+  if (oldInstalls.length === 0) {
+    return [];
+  }
+  const where = old => `${displayPath(old.target, plan)} (${old.kind === 'link' ? 'a link' : 'a copy'})`;
+  if (force) {
+    const verb = dryRun ? 'remove' : 'removed';
+    return oldInstalls.map(old => `  ${verb.padEnd(8)}${where(old)}, the old ${OLD_SKILL_NAME} install`);
+  }
+  return [
+    `Found the old ${OLD_SKILL_NAME} install (version 0.1.0), which agents would load next to ${SKILL_NAME}:`,
+    ...oldInstalls.map(old => `  ${where(old)}`),
+    'Remove it yourself, or run again with --force to remove it.',
+  ];
 }
 
 function previewLines(plan) {
@@ -375,7 +429,7 @@ function closingNotes(plan) {
   if (linked && doubled.length > 0) {
     const names = doubled.map(agent => agent.label).join(', ');
     const verb = doubled.length === 1 ? 'reads' : 'read';
-    notes.push(`${names} also ${verb} .claude/skills/ and may list split-plan twice. That is harmless.`);
+    notes.push(`${names} also ${verb} .claude/skills/ and may list split-plan-skill twice. That is harmless.`);
   }
   return notes;
 }
@@ -550,7 +604,7 @@ async function main(argv) {
     opts = parseArgs(argv);
   } catch (error) {
     if (error instanceof UsageError) {
-      err(`split-plan: ${error.message}`);
+      err(`split-plan-skill: ${error.message}`);
       err('Run with --help to see the options.');
       return 1;
     }
@@ -569,13 +623,13 @@ async function main(argv) {
   const interactive = hasTerminal && !opts.yes;
   if (!interactive) {
     if (!hasTerminal && !opts.agents && !opts.scope) {
-      err('split-plan: no terminal to ask in, and no --agents or --scope given.\n');
+      err('split-plan-skill: no terminal to ask in, and no --agents or --scope given.\n');
       err(usage());
       return 1;
     }
     const missing = [!opts.agents && '--agents', !opts.scope && '--scope'].filter(Boolean);
     if (missing.length > 0) {
-      err(`split-plan: missing ${missing.join(' and ')}. Without questions, give both --agents and --scope.`);
+      err(`split-plan-skill: missing ${missing.join(' and ')}. Without questions, give both --agents and --scope.`);
       err('Run with --help to see the options.');
       return 1;
     }
@@ -588,7 +642,7 @@ async function main(argv) {
   let agentIds = opts.agents;
   if (!agentIds) {
     const picked = await promptList({
-      title: 'Which agents should get split-plan?',
+      title: 'Which agents should get split-plan-skill?',
       hint: '(arrows or j/k to move, space to pick, a for all, enter to confirm)',
       items: AGENTS.map(agent => agent.label),
       multi: true,
@@ -624,14 +678,14 @@ async function main(argv) {
   }
 
   if (scope === 'project' && !(fs.existsSync(projectDir) && fs.statSync(projectDir).isDirectory())) {
-    err(`split-plan: the project folder ${projectDir} does not exist.`);
+    err(`split-plan-skill: the project folder ${projectDir} does not exist.`);
     return 1;
   }
   if (scope === 'user' && opts.dir) {
-    err('split-plan: --dir applies to the project scope only; it is ignored for the user scope.');
+    err('split-plan-skill: --dir applies to the project scope only; it is ignored for the user scope.');
   }
   if (!fs.existsSync(path.join(PACKAGE_ROOT, 'SKILL.md'))) {
-    err(`split-plan: SKILL.md is missing from ${PACKAGE_ROOT}; the package looks broken.`);
+    err(`split-plan-skill: SKILL.md is missing from ${PACKAGE_ROOT}; the package looks broken.`);
     return 1;
   }
 
@@ -644,13 +698,16 @@ async function main(argv) {
     return 1;
   }
 
+  const oldInstalls = findOldInstalls(plan);
   if (opts.dryRun) {
     previewLines(plan).forEach(out);
+    oldInstallLines(plan, oldInstalls, opts.force, true).forEach(out);
     out('Dry run: nothing was written.');
     return 0;
   }
   if (interactive) {
     previewLines(plan).forEach(out);
+    oldInstallLines(plan, oldInstalls, opts.force, true).forEach(out);
     const go = await promptYesNo('Install?');
     if (!go) {
       out('Nothing was written.');
@@ -658,6 +715,10 @@ async function main(argv) {
     }
   }
   applyPlan(plan, sourceFiles).forEach(out);
+  if (opts.force) {
+    oldInstalls.forEach(old => removeExisting(old.target));
+  }
+  oldInstallLines(plan, oldInstalls, opts.force, false).forEach(out);
   closingNotes(plan).forEach(out);
   out('');
   out(NEXT_STEP);
@@ -673,7 +734,7 @@ if (require.main === module) {
       if (process.stdout.isTTY) {
         process.stdout.write('\x1b[?25h');
       }
-      process.stderr.write(`split-plan: ${error.message}\n`);
+      process.stderr.write(`split-plan-skill: ${error.message}\n`);
       process.exitCode = 1;
     },
   );

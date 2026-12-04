@@ -1,5 +1,5 @@
 <!--
-split-plan README template. Copy to <plan folder>/README.md and replace every <placeholder>.
+split-plan-skill README template. Copy to <plan folder>/README.md and replace every <placeholder>.
 Delete the example lines once real ones are in, and delete this comment.
 
 Required headings, in this order (validate_plan.js matches the text, case-insensitive):
@@ -39,7 +39,7 @@ The session then:
 3. Does the steps in order, writes results into the shared files, ticks the part in Status and rewrites Handoff.
 4. Stops. It does not start the next part. Its last message starts with `Part N done: <one fact>` or `Part N blocked: <reason>`.
 
-From the split-plan skill a part session needs only its runner checklist, `<skill dir>/references/running-a-part.md`. <Replace `<skill dir>` with the real path, for example `.agents/skills/split-plan`.>
+From split-plan-skill a part session needs only its runner checklist, `<skill dir>/references/running-a-part.md`. <Replace `<skill dir>` with the real path, for example `.agents/skills/split-plan-skill`.>
 
 ## Base
 
