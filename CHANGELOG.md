@@ -10,6 +10,12 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 
 The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release description.
 
+## [1.0.1] - 2026-12-04
+
+### Features
+
+- `README.md`: a "How it saves context" section with Mermaid diagrams of one long session against split sessions, what each session loads (with the measured token counts), and the advisor loop, each followed by a one-line text summary for readers where Mermaid does not render.
+
 ## [1.0.0] - 2026-12-04
 
 ### Features

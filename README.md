@@ -40,6 +40,72 @@ The skill turns that brief into files:
 - **Results live in shared files** with fixed formats and stable ids, so parts written by different sessions match.
 - **Every session ends with a Handoff**: what is done, what is left, decisions, files touched and open questions, so the next one starts where this one stopped.
 
+## How it saves context
+
+The diagrams show the idea; only the token counts are measured (by `tests/budget.test.js`, at about four characters per token).
+
+**One long session vs split sessions**
+
+```mermaid
+flowchart LR
+  subgraph long["One long session"]
+    direction TB
+    L1["Step 1"] --> L2["Step 2"] --> L3["Step 3 and on"]
+    L3 --> L4["History too long, summarized"]
+    L4 --> L5["Detail lost"]
+  end
+  subgraph split["With split-plan-skill"]
+    direction TB
+    A["Advisor, stays small"]
+    P["Part N session, starts fresh"]
+    F[("Plan files")]
+    A -->|"starts part N"| P
+    F -->|"README, part file, listed files"| P
+    P -->|"results and Handoff"| F
+    F -->|"checks"| A
+  end
+  long ~~~ split
+```
+
+In one long session the history grows with every step until it is summarized and detail is lost; with split-plan-skill each part starts a fresh session from the plan files, ends by writing its results back, and the advisor only reads those files.
+
+**What each session loads**
+
+```mermaid
+flowchart LR
+  E(["Every session"]) --> ED["description<br/>about 97 tokens"]
+  P(["Part session"]) --> PS["SKILL.md<br/>about 1,300"] --> PR["running-a-part.md<br/>about 1,300"]
+  A(["Advisor"]) --> AS["SKILL.md<br/>about 1,300"] --> AR["advisor.md<br/>about 1,900"]
+  N(["Planner"]) --> NS["SKILL.md<br/>about 1,300"] --> NR["planning.md<br/>about 2,600"]
+```
+
+Every session of your agent pays only for the description (about 97 tokens); a part session reads `SKILL.md` and `running-a-part.md` (about 2,600 tokens) instead of all the skill text (about 8,900 tokens for `SKILL.md` and every reference).
+
+**The advisor loop**
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant A as Advisor
+  participant P as Part N session
+  participant F as Plan files
+  You->>A: Run every part
+  loop Each part
+    A->>P: Start part N in a fresh session
+    P->>F: Read README, part file, listed files
+    P->>F: Write results, tick Status, rewrite Handoff
+    P-->>A: Part N done, one fact
+    A->>F: Check the result in the files
+    alt Check passes and nothing needs you
+      A->>You: Part N done. Starting part N+1.
+    else Approval, commit, blocked or open question
+      A->>You: Pause and ask
+    end
+  end
+```
+
+The advisor starts each part in a fresh session, checks its result in the plan files rather than trusting the report, and then starts the next part or pauses to ask you.
+
 ## Small until it is used
 
 Only the skill's short description (under 400 characters) loads into every session. `SKILL.md` is a router of under 100 lines that loads when the skill is used and sends each role to one reference file: the planner reads `references/planning.md`, a part session reads only `references/running-a-part.md`, the advisor reads `references/advisor.md`. `tests/budget.test.js` keeps these limits.
