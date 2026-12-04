@@ -144,12 +144,17 @@ split-plan/
 ├── package.json                     the npm package @shibbirweb/split-plan
 ├── tests/run-tests.js               validator tests against the sample and broken copies
 ├── tests/installer.test.js          installer tests in temp folders
+├── tests/changelog.test.js          changelog script tests
+├── CHANGELOG.md                     Features and Fixes for every version
+├── .github/scripts/                 changelog-section.js: a version's changelog section for its release
 └── evals/evals.json                 example prompts and expectations for testing the skill
 ```
 
-An install holds `SKILL.md`, `assets/`, `references/`, `scripts/`, `examples/`, `LICENSE` and `README.md`. The installer, `package.json`, `tests/` and `evals/` are for working on the skill itself; a git clone has them too, and they do no harm there.
+An install holds `SKILL.md`, `assets/`, `references/`, `scripts/`, `examples/`, `LICENSE` and `README.md`. The installer, `package.json`, `CHANGELOG.md`, `tests/` and `evals/` are for working on the skill itself; a git clone has them too, and they do no harm there.
 
-Rules for changing this repository, for people and agents alike, are in [AGENTS.md](AGENTS.md).
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md). A merge into `main` with a new `package.json` version publishes it to npm and creates its GitHub release from that changelog section.
+
+Rules for changing this repository, for people and agents alike, are in [AGENTS.md](AGENTS.md). Its Releasing section has the steps.
 
 ## License
 

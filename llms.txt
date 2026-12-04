@@ -23,4 +23,5 @@ Plans run in advisor mode when the agent can start new sessions and is told when
 - [examples/sample-plan/README.md](examples/sample-plan/README.md): a made-up 5-part plan with part 1 finished
 - [bin/split-plan.js](bin/split-plan.js): the npx installer published as @shibbirweb/split-plan
 - [AGENTS.md](AGENTS.md): rules for changing this repository and releasing
+- [CHANGELOG.md](CHANGELOG.md): Features and Fixes for every version, also the GitHub release notes
 - [LICENSE](LICENSE): MIT

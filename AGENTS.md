@@ -26,7 +26,8 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 - `scripts/validate_plan.js`: checks a plan folder against the templates.
 - `examples/sample-plan/`: a made-up 5-part plan with part 1 finished, which must always pass the validator.
 - `bin/split-plan.js` and `package.json`: the npx installer, published to npm as `@shibbirweb/split-plan` and run with `npx @shibbirweb/split-plan`. It shows a checkbox list of agents and a project or user choice, or takes `--agents`, `--scope` and `--yes`, and copies the skill files (`SKILL_FILES` in the script, the same list as `files` in `package.json` minus `bin/`) into the folders `INSTALL.md` step 2 names.
-- `tests/run-tests.js` and `tests/installer.test.js`: validator and installer tests; `evals/evals.json`: example prompts for testing the skill. These stay in the repository and are not installed.
+- `tests/run-tests.js`, `tests/installer.test.js` and `tests/changelog.test.js`: validator, installer and changelog script tests; `evals/evals.json`: example prompts for testing the skill. These stay in the repository and are not installed.
+- `CHANGELOG.md`: one section per version with Features and Fixes; `.github/scripts/changelog-section.js` prints a version's section (the GitHub release description) and checks the format. Neither is installed or published to npm.
 
 ## Rules
 
@@ -41,6 +42,7 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 - `INSTALL.md` is written for an AI agent to execute from a pasted link. When the layout, folder name, verification commands, the modes or the skills folders an agent reads change, update it, `README.md` and `llms.txt` in the same change.
 - `bin/split-plan.js` uses Node built-ins only and must keep running on Node 18. Its agent table (ids, which agents read `.agents/skills/` and `.claude/skills/`) must match `INSTALL.md` step 2: change both, the `README.md` Install section and `tests/installer.test.js` in the same change. Write only inside the folders the person picked, and never write anything before every target has passed its check.
 - A file or folder added to the installed skill goes into `SKILL_FILES` in `bin/split-plan.js` and `files` in `package.json` together; the installer tests check that the two lists agree.
+- Every user-visible change (skill instructions, templates, validator, installer) adds a `- ` line under `### Features` or `### Fixes` in `CHANGELOG.md`, in `## [Unreleased]` until a version is chosen. Tests, CI and wording fixes in this file need none.
 - `CLAUDE.md` only imports this file, so Claude Code reads the same rules. Put rules here, not there.
 
 ## Commands
@@ -48,14 +50,21 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 ```bash
 node tests/run-tests.js                                  # validator on the sample plan and on broken copies
 node tests/installer.test.js                             # npx installer (bin/split-plan.js) in temp folders
+node tests/changelog.test.js                             # changelog script on sample changelogs, and CHANGELOG.md
+node .github/scripts/changelog-section.js --check        # CHANGELOG.md format and a section for the package.json version
+node .github/scripts/changelog-section.js 0.1.0          # prints that version's section
 node scripts/validate_plan.js examples/sample-plan       # must print OK
 node scripts/validate_plan.js <plan folder>              # checks any plan folder
 ```
 
 ## Releasing
 
-1. Set the new version in `package.json` `version` (semantic versioning) and commit it.
-2. Tag that commit `vX.Y.Z` with the same version and push the tag.
-3. `.github/workflows/release.yml` runs on the tag: it runs the tests and the validator, checks that the tag matches `package.json` `version`, and publishes `@shibbirweb/split-plan` to npm with provenance, using the `NPM_TOKEN` repository secret. A tag that does not match the version fails before anything is published.
+A merge into `main` with a new `package.json` version is the release. Never tag by hand and never run `npm publish` by hand.
 
-Never run `npm publish` by hand for a release; the tag is the release. A `.skill` file (a zip of the installed files) can be attached to the GitHub release for people who install through the Claude desktop app or claude.ai.
+1. In the pull request, set the new version in `package.json` `version` (semantic versioning) and rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` with the same version (or add that section), with its `### Features` and `### Fixes` lines. CI fails the pull request when the version has no section or the section is empty.
+2. Merge the pull request into `main`.
+3. `.github/workflows/release.yml` runs on the push to `main`. When tag `vX.Y.Z` already exists it stops with a notice: nothing to release, so a merge that keeps the version releases nothing. Otherwise it runs the tests, the validator, the em-dash check and the changelog check, publishes `@shibbirweb/split-plan` to npm with provenance using the `NPM_TOKEN` repository secret, then creates tag `vX.Y.Z` and the GitHub release titled `vX.Y.Z` with that version's changelog section as its description.
+
+npm sign-in: the first publish uses the `NPM_TOKEN` repository secret. After it, add a trusted publisher for the package on npmjs.com (GitHub Actions, repository `shibbirweb/split-plan-skill`, workflow file `release.yml`). The job updates npm to 11.5.1 or newer and keeps `id-token: write`, so npm then publishes through OIDC, and the `NPM_TOKEN` secret can be removed. The workflow file name must stay exactly what was entered on npmjs.com: renaming `release.yml` breaks publishing until the trusted publisher is updated.
+
+When a release run fails part way, fix the cause and run the workflow again from the Actions tab (`workflow_dispatch` on `main`): it skips npm publish when that version is already on npm and creates the missing tag and release. A `.skill` file (a zip of the installed files) can be attached to the GitHub release by hand for people who install through the Claude desktop app or claude.ai.
