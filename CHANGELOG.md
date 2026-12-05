@@ -10,7 +10,7 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 
 The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release description.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-06
 
 ### Features
 
