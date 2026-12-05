@@ -10,6 +10,16 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 
 The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release description.
 
+## [1.1.0] - 2026-12-06
+
+### Features
+
+- Delivery mode (`references/delivery-mode.md`), for code committed to one branch per plan, with a Model column: a cheaper model for mechanical parts, the strongest for subtle ones and the advisor. The person approves the branch once, at plan time; merging still asks.
+- Delivery mode, only when the person wants the plan kept in sync with a code host such as GitHub: one draft pull request per plan that the last part marks ready, CI as often as the person chooses (by default once, at the last part, since CI minutes can cost money on private repositories; or on every part, which then fixes what it broke in its own session), and an optional Issue column makes each part a tracker issue that the advisor closes once it has checked the part.
+- Delivery mode: a `## Code` section in every part file (files, new names, pseudocode, the pattern to copy with `path:line`), written by the advisor just before the part starts, so the runner decides nothing about naming or structure. Finished plans are archived instead of deleted.
+- `assets/delivery-readme-additions.md` and `assets/delivery-part-additions.md`: the blocks delivery mode adds to the two templates, kept apart so plans without the mode pay nothing for it.
+- `scripts/validate_plan.js`: for a README that names `references/delivery-mode.md`, also checks the Branch row in Base, a filled Model column (and Issue column, if there is one), a Code section between Known facts and Steps in every part file, and that the next unticked part's Code is no longer the placeholder.
+
 ## [1.0.1] - 2026-12-04
 
 ### Features

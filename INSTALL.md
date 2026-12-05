@@ -138,6 +138,8 @@ The skill first verifies the facts, then writes a plan folder (a README plus one
 - **Start then "next".** When the agent can start sessions but is not told when they end, it starts each part and asks the person to say "next" when it has finished.
 - **Manual mode.** When the agent cannot start sessions, it gives a one-line start message per part, for example `Continue multi-currency part 1 from docs/plan/multi-currency/README.md.`, and the person pastes it into a new session.
 
+For code, a plan can also run in **delivery mode** (`references/delivery-mode.md`) with either way above: every part commits to one branch, each part has a Model (a cheaper model for mechanical parts), the advisor writes each part's Code section just before it starts, and finished plans are archived. Only when the person wants it kept in sync with their code host (for example GitHub), it also opens a draft pull request, runs CI once at the last part by default (or on every part, if the person chooses), and each part can be a tracker issue.
+
 Tell the person which mode their agent supports.
 
 ## Updating

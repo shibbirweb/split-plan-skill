@@ -47,6 +47,10 @@ function broken(name, changes) {
   const dir = path.join(TMP, name);
   fs.mkdirSync(dir, {recursive: true});
   fs.readdirSync(SAMPLE).forEach(f => fs.copyFileSync(path.join(SAMPLE, f), path.join(dir, f)));
+  return applyChanges(name, dir, changes);
+}
+
+function applyChanges(name, dir, changes) {
   changes.forEach(change => {
     const full = path.join(dir, change.file);
     if (change.remove) {
@@ -96,6 +100,43 @@ const INSERTED_PART = [
   '- Tick this part in README Status and rewrite README Handoff.',
   '',
 ].join('\n');
+
+// The sample plan turned into a delivery mode plan kept in sync with a hosted remote
+// (references/delivery-mode.md): the README names the mode, Base has Branch and Pull request
+// rows, Parts has Model and Issue columns, and every part file has a Code section; part 2
+// runs next, so only its Code is written.
+const SAMPLE_PART_FILES = fs.readdirSync(SAMPLE).filter(name => /^part-.*\.md$/.test(name)).sort();
+const DELIVERY_LINE = 'This plan runs in delivery mode: every session also follows `.agents/skills/split-plan-skill/references/delivery-mode.md`, the section for its role.';
+const WRITTEN_CODE = '## Code\n\n- Files: `db/migrations/0042_minor_units.sql` (new).\n\n## Steps\n';
+const PLACEHOLDER_CODE = '## Code\n\nTo be written just before this part starts.\n\n## Steps\n';
+const DELIVERY_CHANGES = [
+  {file: 'README.md', from: '## Base\n', to: DELIVERY_LINE + '\n\n## Base\n'},
+  {file: 'README.md', from: '| Repository |', to: '| Branch | `feature/multi-currency` from `origin/main` at `a1b2c3d` | 2026-01-15 |\n| Pull request | #40 (draft) | 2026-01-15 |\n| Repository |'},
+  {file: 'README.md', from: '| Part | File | Output |\n|---|---|---|', to: '| Part | File | Model | Issue | Output |\n|---|---|---|---|---|'},
+].concat(SAMPLE_PART_FILES.map(name => ({
+  file: name,
+  from: '## Steps\n',
+  to: name.startsWith('part-01') || name.startsWith('part-02') ? WRITTEN_CODE : PLACEHOLDER_CODE,
+})));
+
+// Adds cells after the file name in each Parts table row; cellsFor(id) returns them, for example "cheaper | #42".
+function addPartCells(dir, cellsFor) {
+  const readme = path.join(dir, 'README.md');
+  const text = fs.readFileSync(readme, 'utf8').replace(/^(\| (\d+) \| `part-[^`]+` \|)/gm, (row, start, id) => {
+    return `${start} ${cellsFor(id)} |`;
+  });
+  fs.writeFileSync(readme, text);
+  return dir;
+}
+
+function deliveryRows(dir) {
+  return addPartCells(dir, id => `${id === '3' ? 'strongest' : 'cheaper'} | #4${id}`);
+}
+
+// Changes given here apply after the Model and Issue cells are in.
+function delivery(name, changes = []) {
+  return applyChanges(name, deliveryRows(broken(name, DELIVERY_CHANGES)), changes);
+}
 
 try {
   expectPass('sample plan passes', SAMPLE);
@@ -195,6 +236,50 @@ try {
   expectFail('folder without a README exits 2',
     broken('no-readme', [{file: 'README.md', remove: true}]),
     'README.md: not found', 2);
+
+  expectPass('delivery mode plan passes', delivery('delivery'));
+
+  expectPass('plain plan with a Model column and no Code sections passes',
+    addPartCells(broken('plain-model-column', [{file: 'README.md', from: '| Part | File | Output |\n|---|---|---|', to: '| Part | File | Model | Output |\n|---|---|---|---|'}]), () => 'cheaper'));
+
+  expectPass('delivery mode without sync (no Pull request row, no Issue column) passes',
+    addPartCells(broken('delivery-local', DELIVERY_CHANGES
+      .filter(change => !change.from.startsWith('| Part | File') && change.from !== '| Repository |')
+      .concat([
+        {file: 'README.md', from: '| Part | File | Output |\n|---|---|---|', to: '| Part | File | Model | Output |\n|---|---|---|---|'},
+        {file: 'README.md', from: '| Repository |', to: '| Branch | `feature/multi-currency` (local only) | 2026-01-15 |\n| Repository |'},
+      ])), () => 'cheaper'));
+
+  expectFail('delivery mode without the Model column fails',
+    broken('delivery-no-columns', DELIVERY_CHANGES.filter(change => !change.from.startsWith('| Part | File'))),
+    'delivery mode needs the Parts table column(s) "model"');
+
+  expectFail('delivery mode with an empty Issue cell fails',
+    delivery('delivery-empty-issue', [{file: 'README.md', from: '| 4 | `part-04-checkout-invoices.md` | cheaper | #44 |', to: '| 4 | `part-04-checkout-invoices.md` | cheaper | |'}]),
+    'Parts table part 4 has an empty Issue');
+
+  expectFail('delivery mode without a Branch row fails',
+    delivery('delivery-no-branch', [{file: 'README.md', from: '| Branch | `feature/multi-currency` from `origin/main` at `a1b2c3d` | 2026-01-15 |\n', to: ''}]),
+    'delivery mode needs a "Branch" row in the Base table');
+
+  expectFail('delivery mode part without a Code section fails',
+    delivery('delivery-no-code', [{file: 'part-04-checkout-invoices.md', from: PLACEHOLDER_CODE, to: '## Steps\n'}]),
+    'part-04-checkout-invoices.md: missing heading "## Code"');
+
+  expectFail('delivery mode Code after Steps fails',
+    delivery('delivery-code-order', [
+      {file: 'part-05-storefront-and-check.md', from: PLACEHOLDER_CODE, to: '## Steps\n'},
+      {file: 'part-05-storefront-and-check.md', from: '## Done when\n', to: '## Code\n\nTo be written just before this part starts.\n\n## Done when\n'},
+    ]),
+    'part-05-storefront-and-check.md: heading "## Steps" is out of order');
+
+  expectFail('delivery mode next part with the placeholder Code fails',
+    delivery('delivery-next-placeholder', [{file: 'part-02-data-model.md', from: WRITTEN_CODE, to: PLACEHOLDER_CODE}]),
+    'part-02-data-model.md: part 2 runs next but its Code section is still the placeholder');
+
+  expectFail('delivery mode empty Code section fails',
+    delivery('delivery-empty-code', [{file: 'part-03-price-service.md', from: PLACEHOLDER_CODE, to: '## Code\n\n## Steps\n'}]),
+    'part-03-price-service.md: Code is empty');
 
   expectFail('no folder argument exits 2', null, 'Usage:', 2);
 } finally {
