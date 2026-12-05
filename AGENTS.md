@@ -7,6 +7,8 @@ The skill works in two modes:
 - **Advisor mode** (`references/advisor.md`): when the agent can start new sessions and is told when they end, the session the person talks to starts every part in a new session itself, checks each result from the files and moves on until the plan is done, pausing only for approvals, blocked parts or open questions.
 - **Manual mode**: when it cannot, the agent gives a one-line start message per part, and the person pastes it into a new session.
 
+Either can run a plan in **delivery mode** (`references/delivery-mode.md`), for code committed to one branch: a Model column, a Code section per part written just before it starts, and archived plans. Its sync with a hosted remote (a draft pull request, CI per part, an Issue column) applies only when the person wants the plan kept in sync; the mode must read correctly without it. A README that names that file is a delivery plan.
+
 What to do here:
 
 - Asked to **install this skill** into a project or a machine: follow `INSTALL.md` step by step. It starts by working out which agent you are and asking whether to install for this project or for every project, then runs the npx installer (`npx --yes @shibbirweb/split-plan-skill --agents <agent> --scope <scope> --yes`) when Node 18 or newer is available, or copies the folder otherwise. Report the verification output.
@@ -26,6 +28,7 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 - `references/running-a-part.md`: the checklist a part session follows, with end report and Handoff examples. A runner needs no other skill file.
 - `references/advisor.md`: the advisor loop as a checklist, a sample brief, sample progress lines and the pause list.
 - `references/changing-a-plan.md`: inserting (`3b`), dropping and recording changes to a plan under way.
+- `references/delivery-mode.md` with `assets/delivery-readme-additions.md` and `assets/delivery-part-additions.md`: delivery mode for every role. Its detail stays in these three files, so a plan that does not use it pays only for its row in `SKILL.md`; `tests/budget.test.js` checks that the base templates and references never mention it.
 - `scripts/validate_plan.js`: checks a plan folder against the templates.
 - `examples/sample-plan/`: a made-up 5-part plan with part 1 finished, which must always pass the validator.
 - `bin/split-plan-skill.js` and `package.json`: the npx installer, published to npm as `@shibbirweb/split-plan-skill` and run with `npx @shibbirweb/split-plan-skill`. It shows a checkbox list of agents and a project or user choice, or takes `--agents`, `--scope` and `--yes`, and copies the skill files (`SKILL_FILES` in the script, the same list as `files` in `package.json` minus `bin/`) into the folders `INSTALL.md` step 2 names.
@@ -36,7 +39,7 @@ The repo root is the skill itself: `SKILL.md` at the top, with `assets/`, `refer
 
 - Keep the skill generic. No company names, product names, internal hostnames, ticket ids, people, repository names, database names, customer data, or code quoted from private repositories anywhere in this repo. Examples use made-up projects (the sample plan's bookstore).
 - Keep the skill agent agnostic. `SKILL.md` and the references name capabilities (start a new session, be told when it ends, write files, run a command, ask a question, read the live source), never one agent's tool names, and every capability has a fallback in its "Fit this skill to your environment" table. A specific agent or tool may appear only as an example.
-- Keep both modes working. A change to how parts are started, checked or reported must still read correctly for advisor mode and for manual mode, and the end report line (`Part <id> done: <one fact>` / `Part <id> blocked: <reason>`) must keep the same shape in `SKILL.md`, `references/planning.md`, `references/running-a-part.md`, `references/advisor.md`, the templates and the sample plan.
+- Keep both modes working, with and without delivery mode. A change to how parts are started, checked or reported must still read correctly for advisor mode and for manual mode, and the end report line (`Part <id> done: <one fact>` / `Part <id> blocked: <reason>`) must keep the same shape in `SKILL.md`, `references/planning.md`, `references/running-a-part.md`, `references/advisor.md`, the templates and the sample plan.
 - Never use the em-dash character in any file. Use a comma, colon or period.
 - The templates in `assets/` and the sample plan in `examples/sample-plan/` must keep the headings the validator requires. When you add or rename a required heading, change the templates, the sample plan, `scripts/validate_plan.js` and its tests in the same change.
 - `scripts/validate_plan.js` must keep printing `OK` on `examples/sample-plan` and failing on every broken copy in `tests/run-tests.js`. Add a check there, with a test, whenever a real plan shipped with a defect the script could have caught.
